@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShareWorth</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Free fair value calculators for Indian stocks. Find which valuation method fits your stock, then calculate a fair value range.">
@@ -188,6 +193,15 @@ footer{border-top:1px solid var(--line);padding-block:20px 36px;font-size:.84rem
 footer .wrap{display:grid;gap:6px}
 @media (prefers-reduced-motion:no-preference){.bar .band,.bar .base,.bar .price{transition:left .25s ease,width .25s ease}}
 </style>
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
 
 <header class="top">
   <div class="wrap">
@@ -1287,3 +1301,6 @@ var tg=document.getElementById('pal-toggle'),op=document.getElementById('pal-opt
 document.addEventListener('click',function(e){if(!e.target.closest('#palette')){op.hidden=true;tg.setAttribute('aria-expanded','false');}});
 var s='green';try{s=localStorage.getItem('sw-pal')||'green'}catch(e){}set(names[s]?s:'green');})();
 </script>
+
+</body>
+</html>
