@@ -208,7 +208,8 @@ label.opt input{accent-color:var(--accent)}
 .rg-row .bar .price{top:0;height:36px}
 .rg-row .bar .price i{display:none}
 .rg-row.main .bar .band{background:var(--band-strong);opacity:.55}
-.rg-sum{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
+.rg-sum .position{flex-basis:100%}
+.rg-sum{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
 .rp{display:grid;gap:16px}
 .rp-group{display:grid;gap:10px}
 .rp-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 24px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -446,7 +447,7 @@ PEG       = Current PE ÷ growth rate</div></section>
       <div class="grid2">
         <div class="field"><label for="dcf-g1">Growth, years 1–5</label><div class="inrow"><input id="dcf-g1" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div></div>
         <div class="field"><label for="dcf-g2">Growth, years 6–10</label><div class="inrow"><input id="dcf-g2" type="number" step="any" inputmode="decimal" value="8"><span>%</span></div></div>
-        <div class="field"><label for="dcf-r">Discount rate</label><div class="inrow"><input id="dcf-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">Large stable: 12%. Mid cap: 13–14%. Small or risky: 15%+.</p></div>
+        <div class="field"><label for="dcf-r">Discount rate</label><div class="inrow"><input id="dcf-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">This is the yearly return you want. Large stable: 12%. Mid cap: 13–14%. Small or risky: 15%+.</p></div>
         <div class="field"><label for="dcf-tg">Terminal growth</label><div class="inrow"><input id="dcf-tg" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Growth forever after year 10. Keep 4–6%.</p></div>
       </div>
       <div class="group-title">Compare with today</div>
@@ -1261,7 +1262,11 @@ Range      = discount ±10%</div></section>
 
     // Net debt (borrowings minus cash). For banks this is not meaningful.
     var bl = lastN(borrow, 1)[0], cl = lastN(cash, 1)[0];
-    if (isNum(bl) || isNum(cl)) d.netDebt = (bl || 0) - (cl || 0);
+    var invs = series(raw.bs, ['investments']), il = lastN(invs, 1)[0];
+    if (isNum(bl) || isNum(cl)) d.netDebt = (bl || 0) - (cl || 0) - (isNum(il) && il > 0 ? il : 0);
+    var np3 = lastN(np, 3), np5b = lastN(np, 5);
+    if (np3.length) d.np3 = avg(np3);
+    if (np5b.length) d.np5 = avg(np5b);
 
     // Free cash flow = cash from operations − capex,
     // capex ≈ change in (net block + CWIP) + depreciation
@@ -1317,6 +1322,19 @@ Range      = discount ±10%</div></section>
       }
       if (margins.length) { d.marginLast = margins[margins.length - 1]; d.margin5 = avg(margins.slice(-5)); d.margin10 = avg(margins.slice(-10)); }
       d.sales = lastN(sales, 1)[0];
+      // Median EV/EBITDA from year-end prices
+      if (price) {
+        var evs = [];
+        for (var y2 = 0; y2 < sales.length; y2++) {
+          if (!isNum(price[y2]) || !isNum(pbt[y2]) || !isNum(sales[y2])) continue;
+          var eb2 = pbt[y2] + (intr && isNum(intr[y2]) ? intr[y2] : 0) + (dep && isNum(dep[y2]) ? dep[y2] : 0) - (oi && isNum(oi[y2]) ? oi[y2] : 0);
+          if (!(eb2 > 0)) continue;
+          var nd2 = (borrow && isNum(borrow[y2]) ? borrow[y2] : 0) - (cash && isNum(cash[y2]) ? cash[y2] : 0) - (invs && isNum(invs[y2]) && invs[y2] > 0 ? invs[y2] : 0);
+          evs.push((price[y2] * sharesAt(y2) + nd2) / eb2);
+        }
+        evs = evs.slice(-10);
+        if (evs.length >= 3) d.medianEv = median(evs);
+      }
     }
     return { data: d, notes: notes, ok: true };
   }
@@ -1325,6 +1343,9 @@ Range      = discount ±10%</div></section>
   function toInputs(d, type) {
     var cyc = type === 'cyclical';
     var fcf = cyc ? d.fcf5 : d.fcf3;
+    var npAvg = cyc ? d.np5 : d.np3;
+    d.fcfSwapped = false;
+    if (npAvg > 0 && (fcf == null || fcf < 0.5 * npAvg)) { fcf = npAvg; d.fcfSwapped = true; }
     var eps = cyc ? d.eps5avg : d.eps;
     var g = d.growth != null ? Math.max(0, Math.min(d.growth, 15)) : null;
     var r1 = function (x) { return Math.round(x * 10) / 10; };
@@ -1337,7 +1358,7 @@ Range      = discount ±10%</div></section>
     if (fcf != null) { i['dcf-fcf'] = r0(fcf); i['rv-fcf'] = r0(fcf); }
     if (d.netDebt != null && type !== 'bank') { i['dcf-nd'] = r0(d.netDebt); i['rv-nd'] = r0(d.netDebt); }
     if (d.shares) i['dcf-sh'] = Math.round(d.shares * 100) / 100;
-    if (g != null) { i['dcf-g1'] = r1(g); i['dcf-g2'] = r1(g * 0.6); }
+    if (g != null) { i['dcf-g1'] = r1(g); i['dcf-g2'] = r1(Math.max((g + 5) / 2, Math.min(g, 5))); }
     if (d.mcap) i['rv-mcap'] = r0(d.mcap);
     if (d.growth != null) i['rv-hist'] = r1(d.growth);
     if (d.bvps != null) i['bk-bv'] = r1(d.bvps);
@@ -1356,6 +1377,7 @@ Range      = discount ±10%</div></section>
     var mg = cyc ? (d.margin10 != null ? d.margin10 : d.margin5) : d.margin5;
     if (mg != null) i['ev-margin'] = r1(mg);
     if (d.marginLast != null) i['ev-latest'] = r1(d.marginLast);
+    if (d.medianEv != null && d.medianEv > 0) i['ev-mult'] = r1(Math.min(d.medianEv, 80));
     if (d.netDebt != null && type !== 'bank') i['ev-nd'] = r0(d.netDebt);
     if (d.shares) { i['ev-sh'] = Math.round(d.shares * 100) / 100; i['nav-sh'] = Math.round(d.shares * 100) / 100; }
     if (d.price) { ['gr-price', 'dd-price', 'ev-price', 'nav-price'].forEach(function (k) { i[k] = r1(d.price); }); }
@@ -1516,6 +1538,18 @@ Range      = discount ±10%</div></section>
     return h + msgs(r);
   };
 
+  // Data-based fit: hide the Dividend tool when dividends are a tiny part of the return
+  var baseFit = SW.toolFit;
+  SW.toolFit = function(type, k){
+    var f = baseFit(type, k);
+    if (k === 'ddm' && f.status !== 'no' && loaded && loaded.data && loaded.data.dps > 0 && loaded.data.price > 0) {
+      var y = loaded.data.dps / loaded.data.price * 100;
+      if (y < 1.5) return { status: 'no', why: 'Dividend yield is only ' + pct(y) + '. Dividends are a small part of the return here, so the Dividend tool would undervalue this stock.' };
+    }
+    if (k === 'ddm' && f.status !== 'no' && loaded && loaded.data && !(loaded.data.dps > 0)) return { status: 'no', why: 'This company pays no dividend, so the Dividend tool does not apply.' };
+    return f;
+  };
+
   var ALL = ['pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav'];
   var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'graham', 'ddm', 'ev', 'nav'];
   var priceIds = { pe: 'pe-price', dcf: 'dcf-price', bank: 'bk-price', graham: 'gr-price', ddm: 'dd-price', ev: 'ev-price', nav: 'nav-price' };
@@ -1542,9 +1576,14 @@ Range      = discount ±10%</div></section>
     var mid = bases.length % 2 ? bases[bases.length >> 1] : (bases[bases.length / 2 - 1] + bases[bases.length / 2]) / 2;
     var cLo = Math.min.apply(null, use.map(function(o){ return o.r.low; })), cHi = Math.max.apply(null, use.map(function(o){ return o.r.high; }));
     var h;
+    var rv = last.reverse, rvFit = type ? SW.toolFit(type, 'reverse').status : 'ok', expect = '';
+    if (rv && !rv.errors.length && rv.impliedGrowth != null && rvFit !== 'no') {
+      var hist = num('rv-hist');
+      expect = '<div class="position"><b>Market expectation:</b> today’s price assumes the business grows about <b>' + pct(rv.impliedGrowth) + ' a year for 10 years</b>' + (hist > 0 ? ' (past growth: ' + pct(hist) + ')' : '') + '. ' + (hist > 0 && rv.impliedGrowth > hist + 3 ? 'The price needs faster growth than the company has shown, so most methods will show it as expensive.' : hist > 0 && rv.impliedGrowth < hist - 3 ? 'The price assumes slower growth than the past.' : 'The price assumes business as usual.') + '</div>';
+    }
     if (!stock) h = '<div class="msg warn">Pick your stock in the search box above. Then we combine only the methods that fit it, and grey out the rest. Below, each calculator shows its own example numbers.</div>';
     else h = (loaded ? '' : '<div class="msg warn">These are example numbers from each calculator. Upload the Screener Excel for ' + esc(stock[1]) + ' to see real values.</div>') + '<div class="rg-sum"><div><div class="rlabel">Combined fair value' + (stock ? ' · ' + esc(stock[1]) : '') + '</div><div class="big">' + inr(mid) + '</div><p class="muted">Range ' + inr(cLo) + ' – ' + inr(cHi) + ' · from ' + use.map(function(o){ return titles[o.k]; }).join(', ') + '</p></div>' +
-      (price > 0 ? '<div><div class="rlabel">Today’s price</div><div class="big" style="font-size:1.5rem">' + inr(price) + '</div></div>' : '') + '</div>';
+      (price > 0 ? '<div><div class="rlabel">Today’s price</div><div class="big" style="font-size:1.5rem">' + inr(price) + '</div></div>' : '') + expect + '</div>';
     h += '<div class="rg">';
     rows.forEach(function(o){
       var label = o.fit === 'no' ? 'Not for this stock' : o.main ? 'Main method' : o.fit === 'warn' ? 'Use with care' : 'Cross-check';
@@ -1756,8 +1795,9 @@ Range      = discount ±10%</div></section>
       ['EPS growth, ~5 yrs', fmt(d.growth, '%')],
       ['Book value per share', fmt(d.bvps, '₹')],
       ['ROE' + (d.roeYears ? ' (' + d.roeYears + '-yr avg)' : ''), fmt(d.roe, '%')],
+      ['EV/EBITDA median', fmt(d.medianEv)],
       ['Free cash flow (' + (cyc ? '5' : '3') + '-yr avg)', fmt(cyc ? d.fcf5 : d.fcf3, '₹') + ' cr'],
-      ['Net debt', type === 'bank' ? 'not used for banks' : fmt(d.netDebt, '₹') + ' cr'],
+      ['Net debt (debt − cash − investments)', type === 'bank' ? 'not used for banks' : fmt(d.netDebt, '₹') + ' cr'],
       ['Shares', fmt(d.shares) + ' cr'],
       ['Price in file', fmt(d.price, '₹')],
       ['Market cap', fmt(d.mcap, '₹') + ' cr']
@@ -1765,6 +1805,7 @@ Range      = discount ±10%</div></section>
     var h = '<div><b>' + esc(d.name || 'Your file') + '</b> <span class="muted">· numbers filled into all calculators' + (stock ? ' as “' + esc(stock[3]) + '”' : '') + '</span></div>';
     h += '<div class="kv">' + rows.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div>';
     var notes = loaded.notes.slice();
+    if (d.fcfSwapped && type !== 'bank') notes.push('Free cash flow is very uneven for this company (for example because of customer advances), so the DCF and Reverse DCF use average net profit instead.');
     if (!stock) notes.push('We could not match this company to our list. Pick it in the search box so we know its type (bank, cyclical and so on).');
     notes.push('Free cash flow uses an estimate of capex (change in fixed assets + depreciation). The price in the file may be old, so update it. Discount rate and terminal growth are your choice and were not changed.');
     h += '<div class="msgs">' + notes.map(function(n){ return '<div class="msg warn">' + esc(n) + '</div>'; }).join('') + '</div>';
