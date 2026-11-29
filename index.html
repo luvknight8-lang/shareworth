@@ -189,6 +189,25 @@ label.opt input{accent-color:var(--accent)}
 .palette button{width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);outline:1px solid var(--line);cursor:pointer;padding:0}
 .palette button[aria-pressed="true"]{outline:2px solid var(--ink)}
 .palette .pname{color:var(--ink);font-weight:600;min-width:92px}
+.navrows{display:grid;gap:8px}
+.navrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+@media (max-width:520px){.navrow{grid-template-columns:1fr}}
+.navrow>input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font:inherit;color:var(--ink);min-width:0}
+.rg{display:grid;gap:14px}
+.rg-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,130px);gap:12px;align-items:center}
+@media (max-width:640px){.rg-row{grid-template-columns:1fr;gap:4px}}
+.rg-row .nm a{font-weight:600;text-decoration:none;color:var(--ink)}
+.rg-row .nm small{display:block;font-size:.76rem}
+.rg-row .vals{font-size:.86rem;text-align:right}
+@media (max-width:640px){.rg-row .vals{text-align:left}}
+.rg-row.off{opacity:.45}
+.rg-row .bar{height:36px;margin:0}
+.rg-row .bar .track,.rg-row .bar .band{top:12px}
+.rg-row .bar .base{top:6px}
+.rg-row .bar .price{top:0;height:36px}
+.rg-row .bar .price i{display:none}
+.rg-row.main .bar .band{background:var(--band-strong);opacity:.55}
+.rg-sum{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
 footer{border-top:1px solid var(--line);padding-block:20px 36px;font-size:.84rem;color:var(--muted)}
 footer .wrap{display:grid;gap:6px}
 @media (prefers-reduced-motion:no-preference){.bar .band,.bar .base,.bar .price{transition:left .25s ease,width .25s ease}}
@@ -216,6 +235,11 @@ img{max-width:100%}
       <a href="#dcf">DCF</a>
       <a href="#reverse">Reverse DCF</a>
       <a href="#bank">Bank</a>
+      <a href="#graham">Graham</a>
+      <a href="#ddm">Dividend</a>
+      <a href="#ev">EV/EBITDA</a>
+      <a href="#nav">NAV</a>
+      <a href="#range">Range</a>
       <a href="#about">About</a>
     </nav>
   </div>
@@ -264,11 +288,12 @@ img{max-width:100%}
       <a class="tool" href="#pe" data-tool="pe"><span class="pill ready">Ready</span><h3>PE + PEG Fair Value</h3><p class="for">Most profit-making companies. Quick and easy.</p></a>
       <a class="tool" href="#dcf" data-tool="dcf"><span class="pill ready">Ready</span><h3>DCF (2-stage)</h3><p class="for">Stable cash generators: FMCG, IT, pharma, utilities.</p></a>
       <a class="tool" href="#reverse" data-tool="reverse"><span class="pill ready">Ready</span><h3>Reverse DCF</h3><p class="for">Expensive or fast-growing stocks. Shows the growth the market expects.</p></a>
+      <a class="tool" href="#range"><span class="pill ready">Summary</span><h3>Fair Value Range</h3><p class="for">All methods on one chart, for your stock.</p></a>
       <a class="tool" href="#bank" data-tool="bank"><span class="pill ready">Ready</span><h3>Bank &amp; NBFC Value</h3><p class="for">Banks, NBFCs, housing finance, general insurers.</p></a>
-      <div class="tool off"><span class="pill soon">Part 2</span><h3>Graham Calculator</h3><p class="for">Conservative check for small and value stocks.</p></div>
-      <div class="tool off"><span class="pill soon">Part 2</span><h3>Dividend (DDM + Yield)</h3><p class="for">PSUs, utilities, high dividend payers.</p></div>
-      <div class="tool off"><span class="pill soon">Part 2</span><h3>EV/EBITDA Cycle Tool</h3><p class="for">Metals, cement, auto, chemicals.</p></div>
-      <div class="tool off"><span class="pill soon">Part 2</span><h3>NAV / Holding Company</h3><p class="for">Bajaj Holdings type companies and conglomerates.</p></div>
+      <a class="tool" href="#graham" data-tool="graham"><span class="pill ready">Ready</span><h3>Graham Calculator</h3><p class="for">Conservative check for small and value stocks.</p></a>
+      <a class="tool" href="#ddm" data-tool="ddm"><span class="pill ready">Ready</span><h3>Dividend (DDM + Yield)</h3><p class="for">PSUs, utilities, high dividend payers.</p></a>
+      <a class="tool" href="#ev" data-tool="ev"><span class="pill ready">Ready</span><h3>EV/EBITDA Cycle Tool</h3><p class="for">Metals, cement, auto, chemicals.</p></a>
+      <a class="tool" href="#nav" data-tool="nav"><span class="pill ready">Ready</span><h3>NAV / Holding Company</h3><p class="for">Bajaj Holdings type companies and conglomerates.</p></a>
     </div>
   </section>
 
@@ -500,6 +525,184 @@ Range      : Cost of equity ±1%</div></section>
   </div>
 </div>
 
+<!-- GRAHAM -->
+<div class="view" data-view="graham" hidden>
+  <div class="hero">
+    <div class="eyebrow">Calculator · Ready</div>
+    <h1>Graham Calculator</h1>
+    <p class="lead">Three conservative values from Benjamin Graham, the teacher of Warren Buffett: the Graham Number, his 1974 formula, and an India-adjusted version of that formula. Use them as a safety floor.</p>
+  </div>
+  <div class="calc">
+    <form class="panel" onsubmit="return false" data-calc="graham">
+      <div class="group-title">Company numbers</div>
+      <div class="grid2">
+        <div class="field"><label for="gr-eps">EPS</label><div class="inrow"><span>₹</span><input id="gr-eps" type="number" step="any" inputmode="decimal" value="20"></div><p class="hint">Last 12 months. For cyclicals, the 5-year average.</p></div>
+        <div class="field"><label for="gr-bv">Book value per share</label><div class="inrow"><span>₹</span><input id="gr-bv" type="number" step="any" inputmode="decimal" value="100"></div><p class="hint">Screener.in top ratios → “Book Value”.</p></div>
+        <div class="field"><label for="gr-g">Expected growth (7–10 yrs)</label><div class="inrow"><input id="gr-g" type="number" step="any" inputmode="decimal" value="8"><span>%</span></div><p class="hint">Be conservative. Capped at 15%.</p></div>
+        <div class="field"><label for="gr-aaa">AAA bond yield</label><div class="inrow"><input id="gr-aaa" type="number" step="any" inputmode="decimal" value="7.9"><span>%</span></div><p class="hint">10-year AAA corporate bonds, about 7.9% (Nov 2026).</p></div>
+      </div>
+      <div class="group-title">Compare with today</div>
+      <div class="grid2">
+        <div class="field"><label for="gr-price">Current share price</label><div class="inrow"><span>₹</span><input id="gr-price" type="number" step="any" inputmode="decimal" value="250"></div></div>
+        <div class="field"><label for="gr-mos">Margin of safety</label><div class="inrow"><input id="gr-mos" type="number" step="any" inputmode="decimal" value="30"><span>%</span></div></div>
+      </div>
+    </form>
+    <div class="panel sticky" id="graham-out" aria-live="polite"></div>
+  </div>
+  <div class="explain">
+    <section><h2>What this tool does</h2><p>Graham wanted a price that is safe even if the future disappoints. These formulas give a cautious value from today’s earnings and book value.</p>
+      <div class="formula">Graham Number  = √(22.5 × EPS × Book value per share)
+Graham formula = EPS × (8.5 + 2 × growth) × 4.4 ÷ AAA yield
+India version  = EPS × (7 + growth) × 8.5 ÷ AAA yield   (Value Research tweak)
+Base value     = middle of the three</div></section>
+    <section><h2>Who should use it</h2>
+      <div class="fit"><div><b>Good for</b>Small and mid caps, value stocks, asset-heavy businesses, and as a floor price for any profit-making company.</div><div class="no"><b>Not for</b>Asset-light, high-ROE firms like FMCG and IT (they always look “expensive” here), loss-making companies, life insurers.</div></div></section>
+    <section><h2>Example</h2><p>EPS ₹20, book value ₹100, growth 8%, AAA yield 7.9%. Graham Number = √(22.5 × 20 × 100) = ₹212. Graham formula = 20 × (8.5 + 16) × 4.4 ÷ 7.9 = ₹273. India version = 20 × 15 × 8.5 ÷ 7.9 = ₹323. Base value is the middle one, ₹273.</p></section>
+    <section><h2>Why the India version</h2><p>Graham set his numbers for US bond yields of about 4.4%. India’s AAA yield is near 7.9%, which cuts the original formula’s value by about 44%. The India version adjusts the constants for this. We show both so you can see the difference.</p></section>
+  </div>
+</div>
+
+<!-- DIVIDEND -->
+<div class="view" data-view="ddm" hidden>
+  <div class="hero">
+    <div class="eyebrow">Calculator · Ready</div>
+    <h1>Dividend Value (DDM + Yield)</h1>
+    <p class="lead">For companies that pay most of their profit as dividends. It values the share as all the dividends you will receive in future, in today’s money. It also checks the price against the stock’s own normal dividend yield.</p>
+  </div>
+  <div class="calc">
+    <form class="panel" onsubmit="return false" data-calc="ddm">
+      <div class="group-title">Dividend numbers</div>
+      <div class="grid2">
+        <div class="field"><label for="dd-dps">Dividend per share (last year)</label><div class="inrow"><span>₹</span><input id="dd-dps" type="number" step="any" inputmode="decimal" value="20"></div><p class="hint">Screener → “Profit &amp; Loss” → dividend payout. For cyclicals, use the 5-year average.</p></div>
+        <div class="field"><label for="dd-yield">Normal dividend yield</label><div class="inrow"><input id="dd-yield" type="number" step="any" inputmode="decimal" value="6"><span>%</span></div><p class="hint">The stock’s own 5-year average yield.</p></div>
+      </div>
+      <div class="group-title">Your assumptions</div>
+      <div class="grid2">
+        <div class="field"><label for="dd-g1">Dividend growth, first years</label><div class="inrow"><input id="dd-g1" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div></div>
+        <div class="field"><label for="dd-n">For how many years</label><div class="inrow"><input id="dd-n" type="number" step="1" inputmode="numeric" value="5"><span>years</span></div></div>
+        <div class="field"><label for="dd-g2">Long-term growth after that</label><div class="inrow"><input id="dd-g2" type="number" step="any" inputmode="decimal" value="4"><span>%</span></div><p class="hint">Keep 4–6%.</p></div>
+        <div class="field"><label for="dd-r">Cost of equity</label><div class="inrow"><input id="dd-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">PSU / utility: 11–13%.</p></div>
+      </div>
+      <div class="group-title">Compare with today</div>
+      <div class="grid2">
+        <div class="field"><label for="dd-price">Current share price</label><div class="inrow"><span>₹</span><input id="dd-price" type="number" step="any" inputmode="decimal" value="300"></div></div>
+        <div class="field"><label for="dd-mos">Margin of safety</label><div class="inrow"><input id="dd-mos" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div></div>
+      </div>
+    </form>
+    <div class="panel sticky" id="ddm-out" aria-live="polite"></div>
+  </div>
+  <div class="explain">
+    <section><h2>What this tool does</h2><p>A shareholder of a high dividend company gets most of their return as dividends. So the share is worth the present value of those dividends.</p>
+      <div class="formula">Stage 1 : dividend grows at your rate for N years, each ÷ (1 + r)^year
+Stage 2 : last dividend × (1 + long-term g) ÷ (r − long-term g), brought back N years
+DDM value   = Stage 1 + Stage 2
+Yield value = Dividend per share ÷ normal yield</div></section>
+    <section><h2>Who should use it</h2>
+      <div class="fit"><div><b>Good for</b>PSUs and high dividend payers: Coal India, ONGC, Power Grid, NTPC, ITC, REC, PFC.</div><div class="no"><b>Not for</b>Fast growers that keep profits to grow (they pay little dividend), life insurers, real estate developers.</div></div></section>
+    <section><h2>Example</h2><p>Dividend ₹20, growing 5% for 5 years, then 4% forever, cost of equity 12%. DDM value = ₹271. The stock normally yields 6%, so the yield value = 20 ÷ 6% = ₹333. At a price of ₹300, today’s yield is 6.7%, a little above normal.</p></section>
+    <section><h2>Common mistakes</h2><ul>
+      <li>Using one special or one-time dividend as the normal dividend.</li>
+      <li>Ignoring the payout ratio. If a company pays out more than it earns, the dividend will be cut.</li>
+      <li>Long-term growth equal to or above the cost of equity.</li>
+    </ul></section>
+  </div>
+</div>
+
+<!-- EV/EBITDA -->
+<div class="view" data-view="ev" hidden>
+  <div class="hero">
+    <div class="eyebrow">Calculator · Ready</div>
+    <h1>EV/EBITDA Cycle Tool</h1>
+    <p class="lead">For cyclical businesses whose profits swing with the cycle. It values the company on its average margin over a full cycle, not on one great or bad year, and includes debt.</p>
+  </div>
+  <div class="calc">
+    <form class="panel" onsubmit="return false" data-calc="ev">
+      <div class="group-title">Company numbers</div>
+      <div class="grid2">
+        <div class="field"><label for="ev-sales">Sales (latest year)</label><div class="inrow"><span>₹</span><input id="ev-sales" type="number" step="any" inputmode="decimal" value="10000"><span>crore</span></div></div>
+        <div class="field"><label for="ev-margin">Average EBITDA margin</label><div class="inrow"><input id="ev-margin" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">Average of 5–10 years, covering good and bad years. Screener → “OPM %” row.</p></div>
+        <div class="field"><label for="ev-latest">This year’s EBITDA margin</label><div class="inrow"><input id="ev-latest" type="number" step="any" inputmode="decimal" value="22"><span>%</span></div><p class="hint">Used only to tell you where in the cycle the company is.</p></div>
+        <div class="field"><label for="ev-mult">Fair EV/EBITDA multiple</label><div class="inrow"><input id="ev-mult" type="number" step="any" inputmode="decimal" value="7"><span>times</span></div><p class="hint">Metals 5–7, cement 10–14, auto 10–14. Or the stock’s own 10-year median.</p></div>
+        <div class="field"><label for="ev-nd">Net debt</label><div class="inrow"><span>₹</span><input id="ev-nd" type="number" step="any" inputmode="decimal" value="2000"><span>crore</span></div><p class="hint">Borrowings − cash. Negative if net cash.</p></div>
+        <div class="field"><label for="ev-sh">Number of shares</label><div class="inrow"><input id="ev-sh" type="number" step="any" inputmode="decimal" value="100"><span>crore</span></div></div>
+      </div>
+      <div class="group-title">Compare with today</div>
+      <div class="grid2">
+        <div class="field"><label for="ev-price">Current share price</label><div class="inrow"><span>₹</span><input id="ev-price" type="number" step="any" inputmode="decimal" value="110"></div></div>
+        <div class="field"><label for="ev-mos">Margin of safety</label><div class="inrow"><input id="ev-mos" type="number" step="any" inputmode="decimal" value="40"><span>%</span></div><p class="hint">40%+ for cyclicals.</p></div>
+      </div>
+    </form>
+    <div class="panel sticky" id="ev-out" aria-live="polite"></div>
+  </div>
+  <div class="explain">
+    <section><h2>What this tool does</h2><p>A steel or cement company can earn double in a boom year and almost nothing in a bad year. Valuing it on one year gives a wrong answer. This tool uses the cycle-average margin to find “normal” EBITDA, then applies a fair multiple.</p>
+      <div class="formula">Normal EBITDA = Sales × average EBITDA margin
+Business value (EV) = Normal EBITDA × fair multiple
+Equity value  = EV − net debt
+Fair price    = Equity value ÷ number of shares
+Range         = multiple ±1.5</div></section>
+    <section><h2>Who should use it</h2>
+      <div class="fit"><div><b>Good for</b>Metals (Tata Steel, Hindalco), cement (UltraTech), auto, chemicals, oil &amp; gas, and other capital-heavy companies.</div><div class="no"><b>Not for</b>Banks, NBFCs and insurers (EBITDA has no meaning for them), and holding companies.</div></div></section>
+    <section><h2>Example</h2><p>Sales ₹10,000 crore, average margin 15%, so normal EBITDA = ₹1,500 crore. At 7 times, EV = ₹10,500 crore. Minus net debt ₹2,000 crore = ₹8,500 crore. With 100 crore shares, fair price = ₹85. This year’s margin is 22%, well above the 15% average, so the company is likely near a peak.</p></section>
+    <section><h2>Common mistakes</h2><ul>
+      <li>Buying a cyclical when its PE looks lowest. That is often the top of the cycle.</li>
+      <li>Using only the last 3 years, which may all be boom years.</li>
+      <li>Forgetting debt. Cyclicals often borrow heavily in good times.</li>
+    </ul></section>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="view" data-view="nav" hidden>
+  <div class="hero">
+    <div class="eyebrow">Calculator · Ready</div>
+    <h1>NAV / Holding Company</h1>
+    <p class="lead">For companies whose value mostly sits in stakes they own in other companies. Add up what each stake is worth today, subtract debt, then apply the holding-company discount the market usually gives.</p>
+  </div>
+  <div class="calc">
+    <form class="panel" onsubmit="return false" data-calc="nav">
+      <div class="group-title">What the company owns (today’s value)</div>
+      <div class="navrows">
+        <div class="navrow"><input id="nav-n1" type="text" aria-label="Holding 1 name" value="Stake in listed company A"><div class="inrow"><span>₹</span><input id="nav-v1" type="number" step="any" inputmode="decimal" aria-label="Holding 1 value" value="50000"><span>cr</span></div></div>
+        <div class="navrow"><input id="nav-n2" type="text" aria-label="Holding 2 name" value="Stake in listed company B"><div class="inrow"><span>₹</span><input id="nav-v2" type="number" step="any" inputmode="decimal" aria-label="Holding 2 value" value="8000"><span>cr</span></div></div>
+        <div class="navrow"><input id="nav-n3" type="text" aria-label="Holding 3 name" value="Cash and other investments"><div class="inrow"><span>₹</span><input id="nav-v3" type="number" step="any" inputmode="decimal" aria-label="Holding 3 value" value="2000"><span>cr</span></div></div>
+        <div class="navrow"><input id="nav-n4" type="text" aria-label="Holding 4 name" placeholder="Holding 4 (optional)"><div class="inrow"><span>₹</span><input id="nav-v4" type="number" step="any" inputmode="decimal" aria-label="Holding 4 value"><span>cr</span></div></div>
+        <div class="navrow"><input id="nav-n5" type="text" aria-label="Holding 5 name" placeholder="Holding 5 (optional)"><div class="inrow"><span>₹</span><input id="nav-v5" type="number" step="any" inputmode="decimal" aria-label="Holding 5 value"><span>cr</span></div></div>
+      </div>
+      <p class="hint muted" style="font-size:.82rem">Value of a listed stake = shares held × today’s price of that company. Find shares held in the holding company’s annual report.</p>
+      <div class="group-title">Adjustments</div>
+      <div class="grid2">
+        <div class="field"><label for="nav-debt">Holding company’s own debt</label><div class="inrow"><span>₹</span><input id="nav-debt" type="number" step="any" inputmode="decimal" value="1000"><span>crore</span></div></div>
+        <div class="field"><label for="nav-sh">Number of shares</label><div class="inrow"><input id="nav-sh" type="number" step="any" inputmode="decimal" value="10"><span>crore</span></div></div>
+        <div class="field"><label for="nav-disc">Holding-company discount</label><div class="inrow"><input id="nav-disc" type="number" step="any" inputmode="decimal" value="40"><span>%</span></div><p class="hint">Indian holdcos traded at 19–84% below NAV in 2026, about 54% on average.</p></div>
+        <div class="field"><label for="nav-price">Current share price</label><div class="inrow"><span>₹</span><input id="nav-price" type="number" step="any" inputmode="decimal" value="3000"></div></div>
+      </div>
+    </form>
+    <div class="panel sticky" id="nav-out" aria-live="polite"></div>
+  </div>
+  <div class="explain">
+    <section><h2>What this tool does</h2><p>A holding company’s own profit is small, but it owns valuable stakes. Its fair value is what those stakes are worth, less debt. The market almost always prices holding companies below this, because of tax on selling stakes, cash stuck inside, and less control for small shareholders.</p>
+      <div class="formula">NAV       = Σ value of holdings − holding company debt
+NAV/share = NAV ÷ number of shares
+Fair price = NAV/share × (1 − discount)
+Range      = discount ±10%</div></section>
+    <section><h2>Who should use it</h2>
+      <div class="fit"><div><b>Good for</b>Bajaj Holdings, Tata Investment, Bajaj Finserv, Maharashtra Scooters and similar holding companies. Also real estate developers, with land and projects as the “holdings”.</div><div class="no"><b>Not for</b>Normal operating companies, banks and insurers.</div></div></section>
+    <section><h2>Example</h2><p>Holdings worth ₹60,000 crore, debt ₹1,000 crore, so NAV = ₹59,000 crore, or ₹5,900 per share for 10 crore shares. With a 40% discount, fair price = ₹3,540. If the share trades at ₹3,000, the market gives a 49% discount, close to the Indian average.</p></section>
+  </div>
+</div>
+
+<!-- RANGE -->
+<div class="view" data-view="range" hidden>
+  <div class="hero">
+    <div class="eyebrow">Summary</div>
+    <h1>Fair Value Range</h1>
+    <p class="lead">All methods side by side. Methods that fit your stock are highlighted. Methods that do not fit are greyed out. The combined range uses only the methods that fit.</p>
+  </div>
+  <div class="panel" id="range-out" aria-live="polite"></div>
+  <p class="muted" style="font-size:.86rem">Each bar uses the numbers currently entered in that calculator. Upload a Screener Excel file to fill them all at once.</p>
+</div>
+
 <!-- ABOUT -->
 <div class="view" data-view="about" hidden>
   <div class="hero">
@@ -642,16 +845,102 @@ Range      : Cost of equity ±1%</div></section>
     };
   }
 
+
+  // Graham: Graham Number, revised formula (1974), India-tweaked formula
+  function grahamValue(o) {
+    var errors = [], warnings = [];
+    if (!(o.eps > 0)) errors.push('EPS must be more than 0. Graham methods do not work for loss-making companies.');
+    if (!(o.aaa > 0)) errors.push('AAA bond yield must be more than 0.');
+    if (errors.length) return { errors: errors, warnings: warnings };
+    var g = Math.min(Math.max(o.g, 0), 15);
+    if (o.g > 15) warnings.push('Growth above 15% is capped at 15 for the Graham formulas. Graham himself warned against high growth guesses.');
+    var res = { errors: errors, warnings: warnings };
+    res.number = o.bvps > 0 ? Math.sqrt(22.5 * o.eps * o.bvps) : null;
+    if (!(o.bvps > 0)) warnings.push('Book value is 0 or negative, so the Graham Number cannot be worked out.');
+    res.formula = o.eps * (8.5 + 2 * g) * 4.4 / o.aaa;
+    res.india = o.eps * (7 + g) * 8.5 / o.aaa;
+    var v = [res.formula, res.india]; if (res.number) v.push(res.number);
+    res.low = Math.min.apply(null, v); res.high = Math.max.apply(null, v);
+    res.base = v.slice().sort(function (a, b) { return a - b; })[v.length >> 1];
+    return res;
+  }
+
+  // Dividend Discount: 2-stage DDM + dividend-yield value
+  function ddmCore(dps, g1, n, g2, r) {
+    var pv = 0, d = dps;
+    for (var t = 1; t <= n; t++) { d = d * (1 + p(g1)); pv += d / Math.pow(1 + p(r), t); }
+    var tv = d * (1 + p(g2)) / (p(r) - p(g2));
+    return pv + tv / Math.pow(1 + p(r), n);
+  }
+  function ddmValue(o) {
+    var errors = [], warnings = [];
+    if (!(o.dps > 0)) errors.push('Dividend per share must be more than 0. The Dividend tool is only for companies that pay a dividend.');
+    if (o.g2 >= o.r) errors.push('Long-term dividend growth must be lower than the cost of equity.');
+    if (errors.length) return { errors: errors, warnings: warnings };
+    var n = Math.max(0, Math.round(o.years || 0));
+    var base = ddmCore(o.dps, o.g1, n, o.g2, o.r);
+    var vals = [base];
+    [o.r - 1, o.r + 1].forEach(function (rr) { if (rr > o.g2) vals.push(ddmCore(o.dps, o.g1, n, o.g2, rr)); });
+    var res = { errors: errors, warnings: warnings, base: base, ddm: base };
+    if (o.avgYield > 0) { res.yieldValue = o.dps / p(o.avgYield); vals.push(res.yieldValue); }
+    if (o.price > 0) res.yieldNow = o.dps / o.price * 100;
+    if (o.g1 > 15) warnings.push('Dividend growth above 15% a year is rare for high dividend payers. Test a lower number.');
+    if (o.g2 > 6) warnings.push('Long-term dividend growth above 6% is high for India. Most use 4–6%.');
+    res.low = Math.min.apply(null, vals); res.high = Math.max.apply(null, vals);
+    return res;
+  }
+
+  // EV/EBITDA on cycle-average (normalized) EBITDA
+  function evValue(o) {
+    var errors = [], warnings = [];
+    if (!(o.sales > 0)) errors.push('Sales must be more than 0.');
+    if (!(o.margin > 0)) errors.push('Average EBITDA margin must be more than 0.');
+    if (!(o.multiple > 0)) errors.push('EV/EBITDA multiple must be more than 0.');
+    if (!(o.shares > 0)) errors.push('Number of shares must be more than 0.');
+    if (errors.length) return { errors: errors, warnings: warnings };
+    var ebitda = o.sales * p(o.margin);
+    var at = function (m) { return (ebitda * m - o.netDebt) / o.shares; };
+    var base = at(o.multiple), lo = at(Math.max(o.multiple - 1.5, 0.5)), hi = at(o.multiple + 1.5);
+    if (base <= 0) warnings.push('Debt is larger than the business value at this multiple, so equity value is near zero.');
+    if (o.latestMargin > 0 && o.latestMargin > o.margin * 1.4) warnings.push('This year’s margin is far above the cycle average. The company may be near a peak, so PE will look cheaper than it really is.');
+    if (o.latestMargin > 0 && o.latestMargin < o.margin * 0.6) warnings.push('This year’s margin is far below the cycle average. The company may be near a bottom.');
+    if (o.multiple > 15) warnings.push('A multiple above 15 is high for cyclicals. Metals and cement usually trade at 5–12 times.');
+    return { errors: errors, warnings: warnings, base: base, low: Math.min(lo, hi), high: Math.max(lo, hi), ebitda: ebitda, ev: ebitda * o.multiple, equity: ebitda * o.multiple - o.netDebt };
+  }
+
+  // NAV / Sum-of-the-parts with holding-company discount
+  function navValue(o) {
+    var errors = [], warnings = [];
+    if (!(o.shares > 0)) errors.push('Number of shares must be more than 0.');
+    var gross = (o.items || []).reduce(function (s, it) { return s + (it.value > 0 ? it.value : 0); }, 0);
+    if (!(gross > 0)) errors.push('Add the value of at least one holding.');
+    if (o.discount < 0 || o.discount >= 100) errors.push('Discount must be between 0 and 99%.');
+    if (errors.length) return { errors: errors, warnings: warnings };
+    var navTotal = gross - (o.debt || 0);
+    var per = function (d) { return navTotal * (1 - p(d)) / o.shares; };
+    var res = { errors: errors, warnings: warnings, gross: gross, navTotal: navTotal, navPerShare: navTotal / o.shares,
+      base: per(o.discount), low: per(Math.min(o.discount + 10, 95)), high: per(Math.max(o.discount - 10, 0)) };
+    if (o.price > 0) res.marketDiscount = (1 - o.price / res.navPerShare) * 100;
+    if (o.discount < 20) warnings.push('Indian holding companies have traded at 20–80% below NAV (average about 54% in 2026). A discount below 20% is optimistic.');
+    return res;
+  }
+
   function buyZone(base, mos) { return base * (1 - p(mos)); }
 
   // Is a tool right for this type of company? ok | warn | no
   var FIT = {
-    bank:       { bank: ['ok'], pe: ['warn', 'Use PE only as a second check for banks. The Bank tool is the main method.'], dcf: ['no', 'DCF does not work for banks and NBFCs. For a lender, borrowed money is raw material, so free cash flow has no real meaning.'], reverse: ['no', 'Reverse DCF uses free cash flow, which has no real meaning for banks and NBFCs. Use the Bank tool.'] },
-    insurer:    { bank: ['no', 'Life insurers are valued on Embedded Value (EV), not book value. An Embedded Value tool is planned.'], pe: ['warn', 'Accounting profit understates a life insurer’s value. Use PE only as a rough check.'], dcf: ['no', 'DCF does not suit life insurers. Their value comes from long-term policies, measured as Embedded Value.'], reverse: ['no', 'Reverse DCF does not suit life insurers. Their value is measured as Embedded Value.'] },
-    holding:    { bank: ['no', 'This is a holding company, not a lender. The Bank tool does not apply.'], pe: ['warn', 'A holding company’s own profit misses the value of the companies it owns. Use PE only as a rough check. A NAV tool is coming in Part 2.'], dcf: ['no', 'DCF on a holding company’s own numbers misses the value of the companies it owns. Use NAV (coming in Part 2).'], reverse: ['no', 'Reverse DCF does not suit holding companies. Use NAV (coming in Part 2).'] },
-    realestate: { bank: ['no', 'This is a real estate developer, not a lender. The Bank tool does not apply.'], pe: ['warn', 'Developers book profit unevenly, project by project. PE can swing a lot year to year.'], dcf: ['no', 'A developer’s value sits in land and projects, so it is valued on NAV (coming in Part 2), not a simple DCF.'], reverse: ['warn', 'Free cash flow of developers is lumpy. Use a 3-year average if you try this.'] },
-    cyclical:   { bank: ['no', 'This is not a lender. The Bank tool does not apply.'], pe: ['warn', 'This is a cyclical company. Use the average EPS of the last 5 years, not one peak or bad year.'], dcf: ['warn', 'This is a cyclical company. Use the average free cash flow of a full cycle (5 years), not the latest year.'], reverse: ['ok'] },
-    normal:     { bank: ['no', 'This is not a bank or NBFC. The Bank tool only works for lenders.'], pe: ['ok'], dcf: ['ok'], reverse: ['ok'] }
+    bank:       { bank: ['ok'], pe: ['warn', 'Use PE only as a second check for banks. The Bank tool is the main method.'], dcf: ['no', 'DCF does not work for banks and NBFCs. For a lender, borrowed money is raw material, so free cash flow has no real meaning.'], reverse: ['no', 'Reverse DCF uses free cash flow, which has no real meaning for banks and NBFCs. Use the Bank tool.'],
+                  graham: ['warn', 'Graham works only as a rough check for banks. Book value quality (bad loans) matters more.'], ddm: ['warn', 'Use the Dividend tool for banks only if they pay a steady, high dividend (some PSU lenders).'], ev: ['no', 'EV/EBITDA does not work for banks. Interest is their main cost and income, so EBITDA has no meaning.'], nav: ['no', 'A bank is not a holding company. Use the Bank tool.'] },
+    insurer:    { bank: ['no', 'Life insurers are valued on Embedded Value (EV), not book value. An Embedded Value tool is planned.'], pe: ['warn', 'Accounting profit understates a life insurer’s value. Use PE only as a rough check.'], dcf: ['no', 'DCF does not suit life insurers. Their value comes from long-term policies, measured as Embedded Value.'], reverse: ['no', 'Reverse DCF does not suit life insurers. Their value is measured as Embedded Value.'],
+                  graham: ['no', 'Graham does not suit life insurers. Their value is measured as Embedded Value.'], ddm: ['warn', 'Life insurers pay small dividends. The Dividend tool will undervalue them.'], ev: ['no', 'EV/EBITDA does not work for insurers.'], nav: ['no', 'A life insurer is not a holding company.'] },
+    holding:    { bank: ['no', 'This is a holding company, not a lender. The Bank tool does not apply.'], pe: ['warn', 'A holding company’s own profit misses the value of the companies it owns. Use PE only as a rough check.'], dcf: ['no', 'DCF on a holding company’s own numbers misses the value of the companies it owns. Use the NAV tool.'], reverse: ['no', 'Reverse DCF does not suit holding companies. Use the NAV tool.'],
+                  graham: ['warn', 'Graham uses book value, which often shows stakes at old cost. Use NAV as the main method.'], ddm: ['warn', 'Use the Dividend tool only as a cross-check. NAV is the main method.'], ev: ['no', 'EV/EBITDA does not suit holding companies. Use the NAV tool.'], nav: ['ok'] },
+    realestate: { bank: ['no', 'This is a real estate developer, not a lender. The Bank tool does not apply.'], pe: ['warn', 'Developers book profit unevenly, project by project. PE can swing a lot year to year.'], dcf: ['no', 'A developer’s value sits in land and projects, so it is valued on NAV, not a simple DCF.'], reverse: ['warn', 'Free cash flow of developers is lumpy. Use a 3-year average if you try this.'],
+                  graham: ['warn', 'Book value of developers shows land at old cost. Use Graham only as a rough floor.'], ddm: ['no', 'Developers pay small, irregular dividends. The Dividend tool does not fit.'], ev: ['warn', 'Developer EBITDA is lumpy. Use a 5-year average margin if you try this.'], nav: ['ok'] },
+    cyclical:   { bank: ['no', 'This is not a lender. The Bank tool does not apply.'], pe: ['warn', 'This is a cyclical company. Use the average EPS of the last 5 years, not one peak or bad year.'], dcf: ['warn', 'This is a cyclical company. Use the average free cash flow of a full cycle (5 years), not the latest year.'], reverse: ['ok'],
+                  graham: ['warn', 'Use 5-year average EPS for a cyclical, or Graham will look too cheap at the top of the cycle.'], ddm: ['warn', 'Cyclical dividends rise and fall with profits. Use the 5-year average dividend.'], ev: ['ok'], nav: ['no', 'This is an operating company, not a holding company.'] },
+    normal:     { bank: ['no', 'This is not a bank or NBFC. The Bank tool only works for lenders.'], pe: ['ok'], dcf: ['ok'], reverse: ['ok'],
+                  graham: ['warn', 'Graham penalises asset-light, high-ROE firms (FMCG, IT). Use it as a conservative floor, not the main value.'], ddm: ['ok'], ev: ['ok'], nav: ['no', 'This is an operating company, not a holding company. The NAV tool is for companies that mainly own stakes in others.'] }
   };
   function toolFit(type, tool) {
     var t = FIT[type] || FIT.normal, f = t[tool] || ['ok'];
@@ -671,7 +960,7 @@ Range      : Cost of equity ±1%</div></section>
     return { main: ['dcf', 'pe'], check: ['reverse'], avoid: 'Graham Number and price-to-book for asset-light firms like FMCG and IT.' };
   }
 
-  root.SW = { peValue: peValue, dcfValue: dcfValue, dcfCore: dcfCore, reverseDcf: reverseDcf, bankValue: bankValue, buyZone: buyZone, chooseMethod: chooseMethod, toolFit: toolFit };
+  root.SW = { peValue: peValue, dcfValue: dcfValue, dcfCore: dcfCore, reverseDcf: reverseDcf, bankValue: bankValue, buyZone: buyZone, chooseMethod: chooseMethod, toolFit: toolFit, grahamValue: grahamValue, ddmValue: ddmValue, ddmCore: ddmCore, evValue: evValue, navValue: navValue };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -957,6 +1246,35 @@ Range      : Cost of equity ±1%</div></section>
       if (pes.length >= 3) { d.medianPE = median(pes); d.peYears = pes.length; }
     }
     if (!d.price && price) d.price = lastN(price, 1)[0];
+
+    // Dividends: latest DPS, 5-yr average DPS, average yield at year-end prices
+    var div = series(raw.pl, ['dividend amount']);
+    if (div) {
+      var dpsArr = div.map(function (v, y) { return isNum(v) ? v / sharesAt(y) : null; });
+      var dl = lastN(dpsArr, 1)[0]; if (isNum(dl) && dl > 0) d.dps = dl;
+      var d5 = lastN(dpsArr, 5); if (d5.length) d.dps5avg = avg(d5);
+      if (price) {
+        var ys = [];
+        for (var q = 0; q < dpsArr.length; q++) if (isNum(dpsArr[q]) && dpsArr[q] > 0 && isNum(price[q]) && price[q] > 0) ys.push(dpsArr[q] / price[q] * 100);
+        ys = ys.slice(-5); if (ys.length) d.avgYield = avg(ys);
+      }
+      var dg = lastN(dpsArr, 6);
+      if (dg.length >= 4 && dg[0] > 0 && dg[dg.length - 1] > 0) d.divGrowth = (Math.pow(dg[dg.length - 1] / dg[0], 1 / (dg.length - 1)) - 1) * 100;
+    }
+
+    // EBITDA = profit before tax + interest + depreciation - other income
+    var sales = series(raw.pl, ['sales']), pbt = series(raw.pl, ['profit before tax']);
+    var intr = series(raw.pl, ['interest']), oi = series(raw.pl, ['other income']);
+    if (sales && pbt) {
+      var margins = [];
+      for (var e = 0; e < sales.length; e++) {
+        if (!isNum(sales[e]) || !(sales[e] > 0) || !isNum(pbt[e])) continue;
+        var eb = pbt[e] + (intr && isNum(intr[e]) ? intr[e] : 0) + (dep && isNum(dep[e]) ? dep[e] : 0) - (oi && isNum(oi[e]) ? oi[e] : 0);
+        margins.push(eb / sales[e] * 100);
+      }
+      if (margins.length) { d.marginLast = margins[margins.length - 1]; d.margin5 = avg(margins.slice(-5)); d.margin10 = avg(margins.slice(-10)); }
+      d.sales = lastN(sales, 1)[0];
+    }
     return { data: d, notes: notes, ok: true };
   }
 
@@ -981,6 +1299,23 @@ Range      : Cost of equity ±1%</div></section>
     if (d.growth != null) i['rv-hist'] = r1(d.growth);
     if (d.bvps != null) i['bk-bv'] = r1(d.bvps);
     if (d.roe != null) i['bk-roe'] = r1(d.roe);
+    // Graham
+    if (eps != null) i['gr-eps'] = r1(eps);
+    if (d.bvps != null) i['gr-bv'] = r1(d.bvps);
+    if (g != null) i['gr-g'] = r1(g);
+    // Dividend
+    var dps = cyc ? d.dps5avg : d.dps;
+    if (dps != null) i['dd-dps'] = Math.round(dps * 100) / 100;
+    if (d.avgYield != null) i['dd-yield'] = r1(d.avgYield);
+    if (d.divGrowth != null) i['dd-g1'] = r1(Math.max(0, Math.min(d.divGrowth, 15)));
+    // EV/EBITDA
+    if (d.sales != null) i['ev-sales'] = r0(d.sales);
+    var mg = cyc ? (d.margin10 != null ? d.margin10 : d.margin5) : d.margin5;
+    if (mg != null) i['ev-margin'] = r1(mg);
+    if (d.marginLast != null) i['ev-latest'] = r1(d.marginLast);
+    if (d.netDebt != null && type !== 'bank') i['ev-nd'] = r0(d.netDebt);
+    if (d.shares) { i['ev-sh'] = Math.round(d.shares * 100) / 100; i['nav-sh'] = Math.round(d.shares * 100) / 100; }
+    if (d.price) { ['gr-price', 'dd-price', 'ev-price', 'nav-price'].forEach(function (k) { i[k] = r1(d.price); }); }
     return i;
   }
 
@@ -1034,7 +1369,7 @@ Range      : Cost of equity ±1%</div></section>
   var calcs = {
     pe: function(){
       var price = num('pe-price'), mos = num('pe-mos');
-      var r = SW.peValue({ eps: num('pe-eps'), fairPE: num('pe-fpe'), growth: num('pe-g'), price: price });
+      var r = last.pe = SW.peValue({ eps: num('pe-eps'), fairPE: num('pe-fpe'), growth: num('pe-g'), price: price });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos);
       var h = head('Fair value (PE method)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
@@ -1048,7 +1383,7 @@ Range      : Cost of equity ±1%</div></section>
     },
     dcf: function(){
       var price = num('dcf-price'), mos = num('dcf-mos');
-      var r = SW.dcfValue({ fcf: num('dcf-fcf'), g1: num('dcf-g1'), g2: num('dcf-g2'), r: num('dcf-r'), tg: num('dcf-tg'), netDebt: num('dcf-nd'), shares: num('dcf-sh') });
+      var r = last.dcf = SW.dcfValue({ fcf: num('dcf-fcf'), g1: num('dcf-g1'), g2: num('dcf-g2'), r: num('dcf-r'), tg: num('dcf-tg'), netDebt: num('dcf-nd'), shares: num('dcf-sh') });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos), d = r.detail;
       var h = head('Fair value (DCF)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
@@ -1086,7 +1421,7 @@ Range      : Cost of equity ±1%</div></section>
     },
     bank: function(){
       var price = num('bk-price'), mos = num('bk-mos');
-      var r = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), r: num('bk-r'), g: num('bk-g'), gnpa: num('bk-npa'), price: price });
+      var r = last.bank = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), r: num('bk-r'), g: num('bk-g'), gnpa: num('bk-npa'), price: price });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos);
       var h = head('Fair value (P/B from ROE)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
@@ -1097,23 +1432,109 @@ Range      : Cost of equity ±1%</div></section>
     }
   };
 
+  calcs.graham = function(){
+    var price = num('gr-price'), mos = num('gr-mos');
+    var r = last.graham = SW.grahamValue({ eps: num('gr-eps'), bvps: num('gr-bv'), g: num('gr-g'), aaa: num('gr-aaa') });
+    if (r.errors.length) return msgs(r);
+    var buy = SW.buyZone(r.base, mos);
+    var h = head('Graham value (middle of three)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
+    h += '<dl class="kv">' + (r.number ? '<dt>Graham Number</dt><dd>' + inr(r.number) + '</dd>' : '') +
+      '<dt>Graham formula (1974)</dt><dd>' + inr(r.formula) + '</dd><dt>India version</dt><dd>' + inr(r.india) + '</dd><dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd></dl>';
+    return h + msgs(r);
+  };
+  calcs.ddm = function(){
+    var price = num('dd-price'), mos = num('dd-mos');
+    var r = last.ddm = SW.ddmValue({ dps: num('dd-dps'), g1: num('dd-g1'), years: num('dd-n'), g2: num('dd-g2'), r: num('dd-r'), avgYield: num('dd-yield'), price: price });
+    if (r.errors.length) return msgs(r);
+    var buy = SW.buyZone(r.base, mos);
+    var h = head('Fair value (dividend model)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
+    h += '<dl class="kv"><dt>DDM value</dt><dd>' + inr(r.ddm) + '</dd>' + (r.yieldValue ? '<dt>Value at normal yield</dt><dd>' + inr(r.yieldValue) + '</dd>' : '') +
+      (r.yieldNow ? '<dt>Dividend yield today</dt><dd>' + pct(r.yieldNow) + '</dd>' : '') + '<dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd></dl>';
+    return h + msgs(r);
+  };
+  calcs.ev = function(){
+    var price = num('ev-price'), mos = num('ev-mos');
+    var r = last.ev = SW.evValue({ sales: num('ev-sales'), margin: num('ev-margin'), latestMargin: num('ev-latest'), multiple: num('ev-mult'), netDebt: num('ev-nd'), shares: num('ev-sh') });
+    if (r.errors.length) return msgs(r);
+    var buy = SW.buyZone(r.base, mos);
+    var h = head('Fair value (EV/EBITDA)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
+    h += '<dl class="kv"><dt>Normal EBITDA</dt><dd>' + inr(r.ebitda) + ' cr</dd><dt>Business value (EV)</dt><dd>' + inr(r.ev) + ' cr</dd><dt>Equity value</dt><dd>' + inr(r.equity) + ' cr</dd><dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd></dl>';
+    return h + msgs(r);
+  };
+  calcs.nav = function(){
+    var price = num('nav-price'), items = [];
+    for (var i = 1; i <= 5; i++) items.push({ value: num('nav-v' + i) });
+    var r = last.nav = SW.navValue({ items: items, debt: num('nav-debt'), discount: num('nav-disc'), shares: num('nav-sh'), price: price });
+    if (r.errors.length) return msgs(r);
+    var h = head('Fair value after discount', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price);
+    h += '<dl class="kv"><dt>Total holdings</dt><dd>' + inr(r.gross) + ' cr</dd><dt>NAV</dt><dd>' + inr(r.navTotal) + ' cr</dd><dt>NAV per share</dt><dd>' + inr(r.navPerShare) + '</dd>' +
+      (r.marketDiscount != null ? '<dt>Discount market gives today</dt><dd>' + pct(r.marketDiscount) + '</dd>' : '') + '</dl>';
+    if (r.marketDiscount != null) h += '<div class="position">The market prices this share at a <b>' + pct(r.marketDiscount) + ' discount</b> to NAV. You assumed ' + pct(num('nav-disc')) + '.</div>';
+    return h + msgs(r);
+  };
+
+  var ALL = ['pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav'];
+  var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'graham', 'ddm', 'ev', 'nav'];
+  var priceIds = { pe: 'pe-price', dcf: 'dcf-price', bank: 'bk-price', graham: 'gr-price', ddm: 'dd-price', ev: 'ev-price', nav: 'nav-price' };
+  function renderRange(){
+    var box = $('range-out'); if (!box) return;
+    var type = stock ? stock[2] : null;
+    var rec = type ? SW.chooseMethod({ type: type, profit: 'yes', dividend: 'low', growth: 'normal' }) : null;
+    var rows = [], lo = Infinity, hi = -Infinity, price = 0;
+    RANGE_TOOLS.forEach(function(k){
+      var r = last[k], fit = type ? SW.toolFit(type, k).status : 'ok';
+      var ok = r && !r.errors.length && isFinite(r.base) && r.base > 0;
+      if (!price && num(priceIds[k]) > 0) price = num(priceIds[k]);
+      if (ok && fit !== 'no') { lo = Math.min(lo, r.low); hi = Math.max(hi, r.high); }
+      rows.push({ k: k, r: ok ? r : null, fit: fit, main: rec ? rec.main.indexOf(k) > -1 : false });
+    });
+    if (stock && num('pe-price') > 0) price = num('pe-price');
+    if (!isFinite(lo)) { box.innerHTML = '<p class="muted">No method has a valid result yet. Open a calculator and enter numbers.</p>'; return; }
+    if (price > 0) { lo = Math.min(lo, price); hi = Math.max(hi, price); }
+    var pad = (hi - lo) * 0.08 || 1; lo = Math.max(0, lo - pad); hi += pad;
+    var x = function(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
+    var use = rows.filter(function(o){ return o.r && o.fit !== 'no' && (!rec || o.main); });
+    if (!use.length) use = rows.filter(function(o){ return o.r && o.fit !== 'no'; });
+    var bases = use.map(function(o){ return o.r.base; }).sort(function(a, b){ return a - b; });
+    var mid = bases.length % 2 ? bases[bases.length >> 1] : (bases[bases.length / 2 - 1] + bases[bases.length / 2]) / 2;
+    var cLo = Math.min.apply(null, use.map(function(o){ return o.r.low; })), cHi = Math.max.apply(null, use.map(function(o){ return o.r.high; }));
+    var h;
+    if (!stock) h = '<div class="msg warn">Pick your stock in the search box above. Then we combine only the methods that fit it, and grey out the rest. Below, each calculator shows its own example numbers.</div>';
+    else h = (loaded ? '' : '<div class="msg warn">These are example numbers from each calculator. Upload the Screener Excel for ' + esc(stock[1]) + ' to see real values.</div>') + '<div class="rg-sum"><div><div class="rlabel">Combined fair value' + (stock ? ' · ' + esc(stock[1]) : '') + '</div><div class="big">' + inr(mid) + '</div><p class="muted">Range ' + inr(cLo) + ' – ' + inr(cHi) + ' · from ' + use.map(function(o){ return titles[o.k]; }).join(', ') + '</p></div>' +
+      (price > 0 ? '<div><div class="rlabel">Today’s price</div><div class="big" style="font-size:1.5rem">' + inr(price) + '</div></div>' : '') + '</div>';
+    h += '<div class="rg">';
+    rows.forEach(function(o){
+      var label = o.fit === 'no' ? 'Not for this stock' : o.main ? 'Main method' : o.fit === 'warn' ? 'Use with care' : 'Cross-check';
+      if (!stock) label = o.r ? 'Result' : '';
+      h += '<div class="rg-row' + (o.fit === 'no' || !o.r ? ' off' : '') + (o.main && o.fit !== 'no' ? ' main' : '') + '"><div class="nm"><a href="#' + o.k + '">' + titles[o.k] + '</a><small class="muted">' + label + '</small></div>';
+      if (o.r && o.fit !== 'no') {
+        h += '<div class="bar"><div class="track"></div><div class="band" style="left:' + x(o.r.low) + ';width:calc(' + x(o.r.high) + ' - ' + x(o.r.low) + ')"></div><div class="base" style="left:' + x(o.r.base) + '"></div>' + (price > 0 ? '<div class="price" style="left:' + x(price) + '"></div>' : '') + '</div>';
+        h += '<div class="vals"><b>' + inr(o.r.base) + '</b><br><span class="muted">' + inr(o.r.low) + ' – ' + inr(o.r.high) + '</span></div>';
+      } else h += '<div class="muted" style="font-size:.86rem">' + (o.fit === 'no' ? 'This method does not fit this stock.' : 'No valid result yet.') + '</div><div></div>';
+      h += '</div>';
+    });
+    h += '</div><div class="legend"><span><i class="sw"></i>Fair range</span><span><i class="sw b"></i>Base value</span>' + (price > 0 ? '<span><i class="sw p"></i>Today’s price</span>' : '') + '</div>';
+    box.innerHTML = h;
+  }
+
   var names = {
     pe: ['PE + PEG Fair Value', 'Earnings × a fair PE.'],
     dcf: ['DCF (2-stage)', 'Future cash in today’s money.'],
     reverse: ['Reverse DCF', 'Growth the price already assumes.'],
     bank: ['Bank & NBFC Value', 'Fair P/B from ROE.'],
-    ddm: ['Dividend (DDM + Yield)', 'Coming in Part 2.'],
-    ev: ['EV/EBITDA Cycle Tool', 'Coming in Part 2.'],
-    nav: ['NAV / Holding Company', 'Coming in Part 2.'],
-    ps: ['Price / Sales', 'Coming in Part 2.'],
+    ddm: ['Dividend (DDM + Yield)', 'Value from future dividends.'],
+    ev: ['EV/EBITDA Cycle Tool', 'Cycle-average earnings × multiple.'],
+    nav: ['NAV / Holding Company', 'Value of stakes it owns.'],
+    graham: ['Graham Calculator', 'Conservative safety floor.'],
+    ps: ['Price / Sales', 'Planned for a later part.'],
     ev_ins: ['Embedded Value (insurers)', 'Planned for a later part.']
   };
-  var ready = { pe: 1, dcf: 1, reverse: 1, bank: 1 };
+  var ready = { pe: 1, dcf: 1, reverse: 1, bank: 1, graham: 1, ddm: 1, ev: 1, nav: 1 };
   function card(k){
     var n = names[k];
     return ready[k]
       ? '<a class="tool" href="#' + k + '"><span class="pill ready">Ready</span><h3>' + n[0] + '</h3><p class="for">' + n[1] + '</p></a>'
-      : '<div class="tool off"><span class="pill soon">' + (k === 'ev_ins' ? 'Later' : 'Part 2') + '</span><h3>' + n[0] + '</h3><p class="for">' + n[1] + '</p></div>';
+      : '<div class="tool off"><span class="pill soon">' + 'Later' + '</span><h3>' + n[0] + '</h3><p class="for">' + n[1] + '</p></div>';
   }
   function runSelector(){
     var f = $('sel-form'), get = function(n){ return f.querySelector('input[name="' + n + '"]:checked').value; };
@@ -1123,21 +1544,25 @@ Range      : Cost of equity ±1%</div></section>
       '<div class="msg warn"><b>Avoid:</b> ' + esc(r.avoid) + '</div>';
   }
 
-  var titles = { pe: 'PE + PEG', dcf: 'DCF', reverse: 'Reverse DCF', bank: 'Bank tool' };
+  var titles = { pe: 'PE + PEG', dcf: 'DCF', reverse: 'Reverse DCF', bank: 'Bank tool', graham: 'Graham', ddm: 'Dividend tool', ev: 'EV/EBITDA', nav: 'NAV tool' };
+  var last = {};
   function run(k){
     var out = $(k + '-out'); if (!out) return;
     if (stock) {
       var fit = SW.toolFit(stock[2], k);
       if (fit.status === 'no') {
+        last[k] = null;
         var rec = SW.chooseMethod({ type: stock[2], profit: 'yes', dividend: 'low', growth: 'normal' });
+        renderRange();
         out.innerHTML = '<div class="blocked"><div class="rlabel">' + esc(stock[1]) + '</div><div class="big">' + titles[k] + ' does not fit this stock</div>' +
           '<div class="msg err">' + esc(fit.why) + '</div><div class="tag">Use instead</div><div class="tools">' + rec.main.concat(rec.check).map(card).join('') + '</div>' +
           '<button type="button" class="linkbtn" data-clear>Clear the stock to try this tool anyway</button></div>';
         return;
       }
-      if (fit.status === 'warn') { out.innerHTML = '<div class="msg warn"><b>' + esc(stock[1]) + ':</b> ' + esc(fit.why) + '</div>' + calcs[k](); return; }
+      if (fit.status === 'warn') { out.innerHTML = '<div class="msg warn"><b>' + esc(stock[1]) + ':</b> ' + esc(fit.why) + '</div>' + calcs[k](); renderRange(); return; }
     }
     out.innerHTML = calcs[k]();
+    renderRange();
   }
   // ---- stock search ----
   var stock = null, LIST = window.SW_STOCKS || [];
@@ -1200,7 +1625,7 @@ Range      : Cost of equity ±1%</div></section>
     if (stock) { note.textContent = 'Set from your stock: ' + stock[1] + ' is “' + typeName[stock[2]] + '”. Change the stock to answer yourself.'; note.hidden = false; }
     else note.hidden = true;
     runSelector();
-    ['pe', 'dcf', 'reverse', 'bank'].forEach(run);
+    ALL.forEach(run);
   }
   // ---- Screener Excel upload ----
   var loaded = null, fileBox = $('sb-file'), dataBox = $('sb-data');
@@ -1242,7 +1667,7 @@ Range      : Cost of equity ±1%</div></section>
     notes.push('Free cash flow uses an estimate of capex (change in fixed assets + depreciation). The price in the file may be old, so update it. Discount rate and terminal growth are your choice and were not changed.');
     h += '<div class="msgs">' + notes.map(function(n){ return '<div class="msg warn">' + esc(n) + '</div>'; }).join('') + '</div>';
     showData(h);
-    ['pe', 'dcf', 'reverse', 'bank'].forEach(run);
+    ALL.forEach(run);
   }
   fileBox.addEventListener('change', function(){
     var f = fileBox.files[0]; if (!f) return;
@@ -1279,7 +1704,7 @@ Range      : Cost of equity ±1%</div></section>
   $('sel-form').addEventListener('change', runSelector);
   refresh();
 
-  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'about'];
+  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav', 'range', 'about'];
   function route(){
     var v = (location.hash || '#home').slice(1);
     if (views.indexOf(v) < 0) v = 'home';
