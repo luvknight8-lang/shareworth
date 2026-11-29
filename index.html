@@ -208,6 +208,28 @@ label.opt input{accent-color:var(--accent)}
 .rg-row .bar .price i{display:none}
 .rg-row.main .bar .band{background:var(--band-strong);opacity:.55}
 .rg-sum{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
+.rp{display:grid;gap:16px}
+.rp-group{display:grid;gap:10px}
+.rp-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 24px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:720px){.rp-card{grid-template-columns:minmax(0,1fr)}}
+.rp-card.main{border-color:var(--accent)}
+.rp-card.off{opacity:.6}
+.rp-card h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rp-card .tells{font-size:.9rem}
+.rp-card .tells b{color:var(--muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;display:block}
+.rp-card .res{display:grid;gap:6px;align-content:start}
+.rp-card .res .big{font-size:1.6rem}
+.rp-card .bar{height:36px;margin:0}
+.rp-card .bar .price i{display:none}
+.rp-card .read{font-size:.86rem}
+.rp-card a.open{font-size:.84rem}
+.fitpill{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:99px;font-family:var(--f-body)}
+.fitpill.main{background:var(--accent);color:var(--accent-ink)}
+.fitpill.ok{background:var(--accent-soft);color:var(--accent)}
+.fitpill.warn{background:var(--warn-soft);color:var(--warn)}
+.fitpill.no{background:var(--bad-soft);color:var(--bad)}
+details.rp-off summary{cursor:pointer;font-weight:600;padding:6px 0}
+details.rp-off .rp-group{margin-top:8px}
 footer{border-top:1px solid var(--line);padding-block:20px 36px;font-size:.84rem;color:var(--muted)}
 footer .wrap{display:grid;gap:6px}
 @media (prefers-reduced-motion:no-preference){.bar .band,.bar .base,.bar .price{transition:left .25s ease,width .25s ease}}
@@ -240,6 +262,7 @@ img{max-width:100%}
       <a href="#ev">EV/EBITDA</a>
       <a href="#nav">NAV</a>
       <a href="#range">Range</a>
+      <a href="#report">Full report</a>
       <a href="#about">About</a>
     </nav>
   </div>
@@ -259,7 +282,7 @@ img{max-width:100%}
   <div class="sb-upload">
     <label class="btn ghost" for="sb-file">Upload Screener Excel</label>
     <input id="sb-file" type="file" accept=".xlsx,.xls" hidden>
-    <span class="muted" style="font-size:.82rem">On Screener.in, open the company and click “Export to Excel”. The file stays in your browser.</span>
+    <span class="muted" style="font-size:.82rem">On Screener.in, open the company and click “Export to Excel”. You get a full report of every method. The file stays in your browser.</span>
   </div>
   <div class="sb-data" id="sb-data" hidden aria-live="polite"></div>
 </section>
@@ -288,6 +311,7 @@ img{max-width:100%}
       <a class="tool" href="#pe" data-tool="pe"><span class="pill ready">Ready</span><h3>PE + PEG Fair Value</h3><p class="for">Most profit-making companies. Quick and easy.</p></a>
       <a class="tool" href="#dcf" data-tool="dcf"><span class="pill ready">Ready</span><h3>DCF (2-stage)</h3><p class="for">Stable cash generators: FMCG, IT, pharma, utilities.</p></a>
       <a class="tool" href="#reverse" data-tool="reverse"><span class="pill ready">Ready</span><h3>Reverse DCF</h3><p class="for">Expensive or fast-growing stocks. Shows the growth the market expects.</p></a>
+      <a class="tool" href="#report"><span class="pill ready">Summary</span><h3>Full Report</h3><p class="for">Every calculation for your stock on one page, with what each one means.</p></a>
       <a class="tool" href="#range"><span class="pill ready">Summary</span><h3>Fair Value Range</h3><p class="for">All methods on one chart, for your stock.</p></a>
       <a class="tool" href="#bank" data-tool="bank"><span class="pill ready">Ready</span><h3>Bank &amp; NBFC Value</h3><p class="for">Banks, NBFCs, housing finance, general insurers.</p></a>
       <a class="tool" href="#graham" data-tool="graham"><span class="pill ready">Ready</span><h3>Graham Calculator</h3><p class="for">Conservative check for small and value stocks.</p></a>
@@ -690,6 +714,16 @@ Range      = discount ±10%</div></section>
       <div class="fit"><div><b>Good for</b>Bajaj Holdings, Tata Investment, Bajaj Finserv, Maharashtra Scooters and similar holding companies. Also real estate developers, with land and projects as the “holdings”.</div><div class="no"><b>Not for</b>Normal operating companies, banks and insurers.</div></div></section>
     <section><h2>Example</h2><p>Holdings worth ₹60,000 crore, debt ₹1,000 crore, so NAV = ₹59,000 crore, or ₹5,900 per share for 10 crore shares. With a 40% discount, fair price = ₹3,540. If the share trades at ₹3,000, the market gives a 49% discount, close to the Indian average.</p></section>
   </div>
+</div>
+
+<!-- REPORT -->
+<div class="view" data-view="report" hidden>
+  <div class="hero">
+    <div class="eyebrow">Full report</div>
+    <h1 id="rp-title">All calculations for your stock</h1>
+    <p class="lead">Every method, calculated at once. Each card says what that method tells you, its result, and whether it fits this type of company.</p>
+  </div>
+  <div id="report-out" class="rp" aria-live="polite"></div>
 </div>
 
 <!-- RANGE -->
@@ -1405,7 +1439,7 @@ Range      = discount ±10%</div></section>
     },
     reverse: function(){
       var hist = num('rv-hist');
-      var r = SW.reverseDcf({ mcap: num('rv-mcap'), fcf: num('rv-fcf'), netDebt: num('rv-nd'), r: num('rv-r'), tg: num('rv-tg') });
+      var r = last.reverse = SW.reverseDcf({ mcap: num('rv-mcap'), fcf: num('rv-fcf'), netDebt: num('rv-nd'), r: num('rv-r'), tg: num('rv-tg') });
       if (r.errors.length) return msgs(r);
       if (r.impliedGrowth === null) return '<div class="msg warn">' + (r.note === 'below' ? 'The price is so low that even a 50% yearly fall in cash flow would justify it. Check your inputs.' : 'The price needs more than 150% growth a year. Check your inputs.') + '</div>';
       var g = r.impliedGrowth, verdict;
@@ -1489,7 +1523,7 @@ Range      = discount ±10%</div></section>
       rows.push({ k: k, r: ok ? r : null, fit: fit, main: rec ? rec.main.indexOf(k) > -1 : false });
     });
     if (stock && num('pe-price') > 0) price = num('pe-price');
-    if (!isFinite(lo)) { box.innerHTML = '<p class="muted">No method has a valid result yet. Open a calculator and enter numbers.</p>'; return; }
+    if (!isFinite(lo)) { box.innerHTML = '<p class="muted">No method has a valid result yet. Open a calculator and enter numbers.</p>'; renderReport(); return; }
     if (price > 0) { lo = Math.min(lo, price); hi = Math.max(hi, price); }
     var pad = (hi - lo) * 0.08 || 1; lo = Math.max(0, lo - pad); hi += pad;
     var x = function(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
@@ -1514,6 +1548,64 @@ Range      = discount ±10%</div></section>
       h += '</div>';
     });
     h += '</div><div class="legend"><span><i class="sw"></i>Fair range</span><span><i class="sw b"></i>Base value</span>' + (price > 0 ? '<span><i class="sw p"></i>Today’s price</span>' : '') + '</div>';
+    box.innerHTML = h;
+    renderReport();
+  }
+
+  var TELLS = {
+    pe: ['What price the share would have if it traded at its normal PE.', 'Quick and easy. Weak for cyclicals at a peak and for loss-makers.'],
+    dcf: ['What all the cash the business will produce is worth in today’s money.', 'The most complete method, but very sensitive to growth and discount rate.'],
+    reverse: ['How fast the company must grow every year for 10 years to justify today’s price.', 'Needs no growth guess. Best reality check for expensive stocks.'],
+    bank: ['The fair price-to-book for a lender, based on its ROE.', 'The right method for banks and NBFCs.'],
+    graham: ['A cautious floor price from earnings and book value.', 'Very conservative. Makes FMCG and IT look expensive.'],
+    ddm: ['What the future dividends are worth today.', 'Best for high dividend payers like PSUs.'],
+    ev: ['Value on cycle-average earnings, after debt.', 'Best for metals, cement, auto and other cyclicals.'],
+    nav: ['What the stakes the company owns are worth, after a holding-company discount.', 'Only for holding companies. Needs the value of each stake from you.']
+  };
+  function renderReport(){
+    var box = $('report-out'); if (!box) return;
+    var type = stock ? stock[2] : null;
+    var rec = type ? SW.chooseMethod({ type: type, profit: 'yes', dividend: 'low', growth: 'normal' }) : null;
+    $('rp-title').textContent = stock ? 'All calculations for ' + stock[1] : 'All calculations for your stock';
+    var price = num('pe-price');
+    var h = '';
+    if (!stock) h += '<div class="msg warn">Upload a Screener Excel file or pick your stock above. Until then, each card shows that calculator’s own example numbers.</div>';
+    else if (!loaded) h += '<div class="msg warn">These are example numbers. Upload the Screener Excel for ' + esc(stock[1]) + ' to calculate with its real numbers.</div>';
+    var rg = $('range-out'); var sum = rg && rg.querySelector('.rg-sum');
+    if (stock && sum) h += '<div class="panel">' + sum.outerHTML + '<p class="muted" style="font-size:.86rem">Combined from the main methods for this type of company. <a href="#range">See all methods on one chart</a>.</p></div>';
+    var cards = { main: [], other: [], off: [] };
+    ALL.forEach(function(k){
+      var fit = type ? SW.toolFit(type, k) : { status: 'ok', why: '' };
+      var isMain = rec ? rec.main.indexOf(k) > -1 : false;
+      var r = last[k];
+      var pill = fit.status === 'no' ? '<span class="fitpill no">Not for this stock</span>' : isMain ? '<span class="fitpill main">Main method</span>' : fit.status === 'warn' ? '<span class="fitpill warn">Use with care</span>' : '<span class="fitpill ok">' + (type ? 'Cross-check' : 'Calculated') + '</span>';
+      var c = '<div class="rp-card' + (isMain && fit.status !== 'no' ? ' main' : '') + (fit.status === 'no' ? ' off' : '') + '"><div class="tells"><h3>' + titles[k] + ' ' + pill + '</h3>' +
+        '<p><b>What it tells you</b>' + TELLS[k][0] + '</p><p class="muted" style="font-size:.85rem;margin-top:6px">' + TELLS[k][1] + '</p>' +
+        (fit.why && fit.status !== 'ok' ? '<p class="msg ' + (fit.status === 'no' ? 'err' : 'warn') + '" style="margin-top:8px">' + esc(fit.why) + '</p>' : '') + '</div><div class="res">';
+      if (fit.status === 'no') {
+        c += '<p class="muted">Not calculated, because this method gives a wrong answer for this type of company.</p>';
+      } else if (k === 'reverse') {
+        if (r && !r.errors.length && r.impliedGrowth != null) {
+          var hist = num('rv-hist');
+          c += '<div class="rlabel">Growth the price assumes</div><div class="big">' + pct(r.impliedGrowth) + ' a year</div>';
+          if (hist > 0) c += '<p class="read">Company’s past growth: ' + pct(hist) + '. ' + (r.impliedGrowth > hist + 3 ? 'The price needs <b>faster growth than ever before</b>.' : r.impliedGrowth < hist - 3 ? 'The price assumes <b>slower growth</b> than the past.' : 'The price assumes <b>business as usual</b>.') + '</p>';
+        } else c += '<p class="muted">' + (r && r.errors.length ? esc(r.errors[0]) : 'Could not calculate with these numbers.') + '</p>';
+      } else if (r && !r.errors.length && isFinite(r.base)) {
+        var lo = Math.min(r.low, price || r.low), hi = Math.max(r.high, price || r.high), pad = (hi - lo) * 0.12 || 1; lo = Math.max(0, lo - pad); hi += pad;
+        var x = function(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
+        c += '<div class="rlabel">Fair value</div><div class="big">' + inr(r.base) + '</div><p class="muted" style="font-size:.86rem">Range ' + inr(r.low) + ' – ' + inr(r.high) + '</p>' +
+          '<div class="bar"><div class="track"></div><div class="band" style="left:' + x(r.low) + ';width:calc(' + x(r.high) + ' - ' + x(r.low) + ')"></div><div class="base" style="left:' + x(r.base) + '"></div>' + (price > 0 ? '<div class="price" style="left:' + x(price) + '"></div>' : '') + '</div>';
+        if (price > 0) c += '<p class="read">Today’s price ' + inr(price) + ' is <b>' + (price < r.low ? 'below' : price > r.high ? 'above' : 'inside') + '</b> this range.</p>';
+        if (k === 'pe' && r.peg) c += '<p class="read">PEG ' + r.peg.toFixed(2) + (r.peg > 1.5 ? ': a lot of growth is already in the price.' : r.peg < 1 ? ': growth looks cheaply priced.' : ': growth is fairly priced.') + '</p>';
+        if (k === 'nav' && !loaded) {} else if (k === 'nav') c += '<p class="read muted">Uses the holding values entered on the NAV page. Fill in each stake for a real answer.</p>';
+        if (r.warnings && r.warnings.length) c += '<p class="msg warn">' + esc(r.warnings[0]) + '</p>';
+      } else c += '<p class="muted">' + (r && r.errors && r.errors.length ? esc(r.errors[0]) : 'Could not calculate with these numbers.') + '</p>';
+      c += '<a class="open" href="#' + k + '">Open full calculator and change inputs →</a></div></div>';
+      (fit.status === 'no' ? cards.off : isMain ? cards.main : cards.other).push(c);
+    });
+    if (cards.main.length) h += '<div class="rp-group"><h2>Main methods for this stock</h2>' + cards.main.join('') + '</div>';
+    if (cards.other.length) h += '<div class="rp-group"><h2>' + (type ? 'Cross-checks' : 'All methods') + '</h2>' + cards.other.join('') + '</div>';
+    if (cards.off.length) h += '<details class="rp-off"><summary>Methods that do not fit this stock (' + cards.off.length + ')</summary><div class="rp-group">' + cards.off.join('') + '</div></details>';
     box.innerHTML = h;
   }
 
@@ -1668,6 +1760,7 @@ Range      = discount ±10%</div></section>
     h += '<div class="msgs">' + notes.map(function(n){ return '<div class="msg warn">' + esc(n) + '</div>'; }).join('') + '</div>';
     showData(h);
     ALL.forEach(run);
+    if (location.hash !== '#report') location.hash = 'report';
   }
   fileBox.addEventListener('change', function(){
     var f = fileBox.files[0]; if (!f) return;
@@ -1704,7 +1797,7 @@ Range      = discount ±10%</div></section>
   $('sel-form').addEventListener('change', runSelector);
   refresh();
 
-  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav', 'range', 'about'];
+  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav', 'range', 'report', 'about'];
   function route(){
     var v = (location.hash || '#home').slice(1);
     if (views.indexOf(v) < 0) v = 'home';
