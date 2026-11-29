@@ -329,7 +329,7 @@ img{max-width:100%}
         <tr><td>Banks, NBFCs</td><td>Bank P/B value, PE as a check</td><td>DCF, EV/EBITDA</td></tr>
         <tr><td>FMCG, IT, pharma</td><td>DCF, PE vs own history</td><td>Graham Number, price-to-book</td></tr>
         <tr><td>Fast growers</td><td>Reverse DCF, DCF</td><td>Graham, dividend models</td></tr>
-        <tr><td>Loss-making / new-age</td><td>Reverse DCF, Price/Sales</td><td>PE, Graham, dividend models</td></tr>
+        <tr><td>New-age / loss-making (Zomato, Paytm)</td><td>Reverse DCF, Price/Sales</td><td>PE, Graham, dividend models</td></tr>
         <tr><td>Metals, cement, auto</td><td>EV/EBITDA on average earnings, PE on average earnings</td><td>PE on one peak year</td></tr>
         <tr><td>PSUs, high dividend</td><td>Dividend model, PE</td><td>High-growth DCF, PEG</td></tr>
         <tr><td>Holding companies</td><td>NAV with a discount</td><td>PE, DCF on standalone numbers</td></tr>
@@ -353,6 +353,7 @@ img{max-width:100%}
           <label class="opt"><input type="radio" name="type" value="normal" checked> Normal business</label>
           <label class="opt"><input type="radio" name="type" value="bank"> Bank / NBFC / lender</label>
           <label class="opt"><input type="radio" name="type" value="cyclical"> Cyclical (metal, cement, auto, chemicals)</label>
+          <label class="opt"><input type="radio" name="type" value="newage"> New-age / tech platform</label>
           <label class="opt"><input type="radio" name="type" value="insurer"> Life insurer</label>
           <label class="opt"><input type="radio" name="type" value="realestate"> Real estate developer</label>
           <label class="opt"><input type="radio" name="type" value="holding"> Holding company</label>
@@ -973,6 +974,8 @@ Range      = discount ±10%</div></section>
                   graham: ['warn', 'Book value of developers shows land at old cost. Use Graham only as a rough floor.'], ddm: ['no', 'Developers pay small, irregular dividends. The Dividend tool does not fit.'], ev: ['warn', 'Developer EBITDA is lumpy. Use a 5-year average margin if you try this.'], nav: ['ok'] },
     cyclical:   { bank: ['no', 'This is not a lender. The Bank tool does not apply.'], pe: ['warn', 'This is a cyclical company. Use the average EPS of the last 5 years, not one peak or bad year.'], dcf: ['warn', 'This is a cyclical company. Use the average free cash flow of a full cycle (5 years), not the latest year.'], reverse: ['ok'],
                   graham: ['warn', 'Use 5-year average EPS for a cyclical, or Graham will look too cheap at the top of the cycle.'], ddm: ['warn', 'Cyclical dividends rise and fall with profits. Use the 5-year average dividend.'], ev: ['ok'], nav: ['no', 'This is an operating company, not a holding company.'] },
+    newage:     { bank: ['no', 'This is not a bank or NBFC. The Bank tool only works for lenders.'], pe: ['warn', 'New-age companies have new or thin profits, so PE is very high and swings a lot. Use it only as a rough check.'], dcf: ['warn', 'DCF works only if you assume a clear path to bigger profits. Results swing a lot with your guesses.'], reverse: ['ok'],
+                  graham: ['no', 'Graham needs steady past profits and book value. New-age companies are valued on future growth, so Graham gives a wrong answer.'], ddm: ['no', 'New-age companies pay no or tiny dividends. The Dividend tool does not fit.'], ev: ['warn', 'EBITDA of new-age companies is small and changing fast. Use EV/EBITDA only as a rough check.'], nav: ['no', 'This is an operating company, not a holding company.'] },
     normal:     { bank: ['no', 'This is not a bank or NBFC. The Bank tool only works for lenders.'], pe: ['ok'], dcf: ['ok'], reverse: ['ok'],
                   graham: ['warn', 'Graham penalises asset-light, high-ROE firms (FMCG, IT). Use it as a conservative floor, not the main value.'], ddm: ['ok'], ev: ['ok'], nav: ['no', 'This is an operating company, not a holding company. The NAV tool is for companies that mainly own stakes in others.'] }
   };
@@ -985,6 +988,7 @@ Range      = discount ±10%</div></section>
   function chooseMethod(a) {
     if (a.type === 'insurer') return { main: ['ev_ins'], check: ['pe'], avoid: 'DCF, Reverse DCF and the Bank tool. Life insurers are valued on Embedded Value.' };
     if (a.type === 'realestate') return { main: ['nav'], check: ['pe'], avoid: 'DCF and PE alone. Developer profits are lumpy and value sits in land and projects.' };
+    if (a.type === 'newage') return { main: ['reverse', 'dcf'], check: ['pe'], avoid: 'Graham and dividend models. New-age companies are valued on future growth, not past profits or dividends.' };
     if (a.type === 'bank') return { main: ['bank'], check: ['pe'], avoid: 'DCF on free cash flow and EV/EBITDA. For a bank, borrowed money is raw material, so these give wrong answers.' };
     if (a.type === 'holding') return { main: ['nav'], check: ['pe'], avoid: 'PE and DCF on standalone numbers. Value sits in the companies it owns.' };
     if (a.profit === 'no') return { main: ['reverse'], check: ['ps'], avoid: 'PE, Graham and dividend models. There are no profits to value yet.' };
@@ -999,7 +1003,7 @@ Range      = discount ±10%</div></section>
 
 </script>
 <script>
-// NSE stock list: [symbol, name, type, label]. Types: bank, insurer, holding, realestate, cyclical, normal.
+// NSE stock list: [symbol, name, type, label]. Types: bank, insurer, holding, realestate, cyclical, newage, normal.
 // Covers large NSE companies (about Nifty 100 + popular names). List checked: November 2026.
 (function (root) {
   root.SW_STOCKS = [
@@ -1132,11 +1136,11 @@ Range      = discount ±10%</div></section>
     ['IRCTC','IRCTC','normal','Travel'],
     ['ADANIPORTS','Adani Ports & SEZ','normal','Ports'],
     ['ADANIENT','Adani Enterprises','normal','Conglomerate'],
-    ['ETERNAL','Eternal (Zomato)','normal','New-age: food & quick commerce'],
-    ['SWIGGY','Swiggy','normal','New-age: food & quick commerce'],
-    ['NYKAA','FSN E-Commerce (Nykaa)','normal','New-age: e-commerce'],
-    ['PAYTM','One 97 Communications (Paytm)','normal','New-age: payments'],
-    ['POLICYBZR','PB Fintech (PolicyBazaar)','normal','New-age: insurance platform'],
+    ['ETERNAL','Eternal (Zomato)','newage','New-age: food & quick commerce'],
+    ['SWIGGY','Swiggy','newage','New-age: food & quick commerce'],
+    ['NYKAA','FSN E-Commerce (Nykaa)','newage','New-age: e-commerce'],
+    ['PAYTM','One 97 Communications (Paytm)','newage','New-age: payments'],
+    ['POLICYBZR','PB Fintech (PolicyBazaar)','newage','New-age: insurance platform'],
     ['DLF','DLF','realestate','Real estate'],
     ['GODREJPROP','Godrej Properties','realestate','Real estate'],
     ['LODHA','Lodha Developers','realestate','Real estate'],
@@ -1659,7 +1663,7 @@ Range      = discount ±10%</div></section>
   }
   // ---- stock search ----
   var stock = null, LIST = window.SW_STOCKS || [];
-  var typeName = { bank: 'Bank / NBFC / lender', insurer: 'Life insurer', holding: 'Holding company', realestate: 'Real estate', cyclical: 'Cyclical', normal: 'Normal business' };
+  var typeName = { bank: 'Bank / NBFC / lender', insurer: 'Life insurer', holding: 'Holding company', realestate: 'Real estate', cyclical: 'Cyclical', newage: 'New-age / tech platform', normal: 'Normal business' };
   var inp = $('sb-input'), ul = $('sb-list'), chosen = $('sb-chosen'), hits = [], cur = -1;
   function search(q){
     q = q.trim().toLowerCase(); if (!q) return [];
@@ -1689,8 +1693,8 @@ Range      = discount ±10%</div></section>
   });
   ul.addEventListener('mousedown', function(e){ var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(hits[+li.getAttribute('data-i')]); } });
   inp.addEventListener('blur', function(){ setTimeout(function(){ ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); }, 120); });
-  function pick(s){ stock = s; inp.value = ''; if (loaded) applyData(); ul.hidden = true; try { localStorage.setItem('sw-stock', s[0]); } catch(e){} refresh(); }
-  function clearStock(){ stock = null; try { localStorage.removeItem('sw-stock'); } catch(e){} refresh(); }
+  function pick(s){ if (loaded && loadedSym && loadedSym !== s[0]) { loaded = null; dataBox.hidden = true; try { localStorage.removeItem('sw-data'); } catch(e){} } stock = s; inp.value = ''; if (loaded) applyData(); ul.hidden = true; try { localStorage.setItem('sw-stock', s[0]); } catch(e){} refresh(); }
+  function clearStock(){ stock = null; loaded = null; dataBox.hidden = true; try { localStorage.removeItem('sw-data'); } catch(e){} try { localStorage.removeItem('sw-stock'); } catch(e){} refresh(); }
   document.addEventListener('click', function(e){ if (e.target.closest('[data-clear]')) clearStock(); });
   function refresh(){
     if (stock) {
@@ -1721,7 +1725,7 @@ Range      = discount ±10%</div></section>
     ALL.forEach(run);
   }
   // ---- Screener Excel upload ----
-  var loaded = null, fileBox = $('sb-file'), dataBox = $('sb-data');
+  var loaded = null, loadedSym = null, fileBox = $('sb-file'), dataBox = $('sb-data');
   var norm = function(n){ return String(n).toLowerCase().replace(/\b(ltd|limited|the|india|co|corp|corporation|company)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); };
   function matchStock(name){
     var n = norm(name); if (!n) return null; var best = null;
@@ -1761,7 +1765,6 @@ Range      = discount ±10%</div></section>
     h += '<div class="msgs">' + notes.map(function(n){ return '<div class="msg warn">' + esc(n) + '</div>'; }).join('') + '</div>';
     showData(h);
     ALL.forEach(run);
-    if (location.hash !== '#report') location.hash = 'report';
   }
   fileBox.addEventListener('change', function(){
     var f = fileBox.files[0]; if (!f) return;
@@ -1777,10 +1780,10 @@ Range      = discount ±10%</div></section>
           var raw = SWP.readRows(XLSX.utils.sheet_to_json(sh, { header: 1, raw: true }));
           var res = SWP.derive(raw);
           if (!res.ok) return showData('<div class="msg err">' + esc(res.notes.join(' ')) + ' Is this a Screener export?</div>');
-          loaded = res;
+          loadedSym = null; loaded = res; try { localStorage.setItem('sw-data', JSON.stringify({ sym: null, name: raw.name, res: res })); } catch(e){}
           var m = matchStock(raw.name);
-          if (m) { stock = m; try { localStorage.setItem('sw-stock', m[0]); } catch(e){} }
-          refresh(); applyData();
+          if (m) { stock = m; loadedSym = m[0]; try { localStorage.setItem('sw-stock', m[0]); localStorage.setItem('sw-data', JSON.stringify({ sym: m[0], name: raw.name, res: res })); } catch(e){} }
+          refresh(); applyData(); if (location.hash !== '#report') location.hash = 'report';
         } catch (e) { showData('<div class="msg err">Could not read this file. Please upload the Excel file from Screener without changes.</div>'); }
         fileBox.value = '';
       };
@@ -1797,6 +1800,10 @@ Range      = discount ±10%</div></section>
   });
   $('sel-form').addEventListener('change', runSelector);
   refresh();
+  try {
+    var sd = JSON.parse(localStorage.getItem('sw-data') || 'null');
+    if (sd && sd.res && sd.res.ok && (!sd.sym || (stock && stock[0] === sd.sym))) { loaded = sd.res; loadedSym = sd.sym; applyData(); }
+  } catch(e){}
 
   var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav', 'range', 'report', 'about'];
   function route(){
