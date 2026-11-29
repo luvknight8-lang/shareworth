@@ -263,6 +263,7 @@ img{max-width:100%}
       <a href="#dcf">DCF</a>
       <a href="#reverse">Reverse DCF</a>
       <a href="#bank">Bank</a>
+      <a href="#ob">Order book</a>
       <a href="#graham">Graham</a>
       <a href="#ddm">Dividend</a>
       <a href="#ev">EV/EBITDA</a>
@@ -320,6 +321,7 @@ img{max-width:100%}
       <a class="tool" href="#report"><span class="pill ready">Summary</span><h3>Full Report</h3><p class="for">Aapke stock ki har calculation ek page pe, har ek ka matlab saath mein.</p></a>
       <a class="tool" href="#range"><span class="pill ready">Summary</span><h3>Fair Value Range</h3><p class="for">Aapke stock ke saare methods ek chart pe.</p></a>
       <a class="tool" href="#bank" data-tool="bank"><span class="pill ready">Ready</span><h3>Bank &amp; NBFC Value</h3><p class="for">Banks, NBFCs, housing finance, general insurers.</p></a>
+      <a class="tool" href="#ob" data-tool="ob"><span class="pill ready">Ready</span><h3>Order Book Value</h3><p class="for">Defence aur EPC companies: BDL, HAL, BEL, L&amp;T.</p></a>
       <a class="tool" href="#graham" data-tool="graham"><span class="pill ready">Ready</span><h3>Graham Calculator</h3><p class="for">Small aur value stocks ke liye safe check.</p></a>
       <a class="tool" href="#ddm" data-tool="ddm"><span class="pill ready">Ready</span><h3>Dividend (DDM + Yield)</h3><p class="for">PSUs, utilities, zyada dividend dene wali companies.</p></a>
       <a class="tool" href="#ev" data-tool="ev"><span class="pill ready">Ready</span><h3>EV/EBITDA Cycle Tool</h3><p class="for">Metals, cement, auto, chemicals.</p></a>
@@ -336,6 +338,8 @@ img{max-width:100%}
         <tr><td>FMCG, IT, pharma</td><td>DCF, PE apne purane record se</td><td>Graham Number, price-to-book</td></tr>
         <tr><td>Tez badhne wale</td><td>Reverse DCF, DCF</td><td>Graham, dividend models</td></tr>
         <tr><td>New-age / loss wale (Zomato, Paytm)</td><td>Reverse DCF, Price/Sales</td><td>PE, Graham, dividend models</td></tr>
+        <tr><td>Strong brands (Pidilite, Asian Paints, Nestle)</td><td>DCF 15 saal ka, PE apne purane record se</td><td>Graham, price-to-book</td></tr>
+        <tr><td>Defence / EPC (BDL, HAL, L&amp;T)</td><td>Order book value, DCF</td><td>Graham, purani kamai pe PE</td></tr>
         <tr><td>Metals, cement, auto</td><td>EV/EBITDA average kamai pe, PE average kamai pe</td><td>PE ek peak saal pe</td></tr>
         <tr><td>PSUs, zyada dividend</td><td>Dividend model, PE</td><td>High-growth DCF, PEG</td></tr>
         <tr><td>Holding companies</td><td>NAV discount ke saath</td><td>PE, DCF sirf company ke apne numbers pe</td></tr>
@@ -359,6 +363,8 @@ img{max-width:100%}
           <label class="opt"><input type="radio" name="type" value="normal" checked> Normal business</label>
           <label class="opt"><input type="radio" name="type" value="bank"> Bank / NBFC / lender</label>
           <label class="opt"><input type="radio" name="type" value="cyclical"> Cyclical (metal, cement, auto, chemicals)</label>
+          <label class="opt"><input type="radio" name="type" value="quality"> Strong brand / compounder (FMCG, paints)</label>
+          <label class="opt"><input type="radio" name="type" value="orderbook"> Order-book company (defence, EPC)</label>
           <label class="opt"><input type="radio" name="type" value="newage"> New-age / tech platform</label>
           <label class="opt"><input type="radio" name="type" value="insurer"> Life insurer</label>
           <label class="opt"><input type="radio" name="type" value="realestate"> Real estate developer</label>
@@ -432,47 +438,51 @@ PEG       = Aaj ka PE ÷ growth rate</div></section>
 <div class="view" data-view="dcf" hidden>
   <div class="hero">
     <div class="eyebrow">Calculator · Ready</div>
-    <h1>DCF Calculator (2-stage)</h1>
-    <p class="lead">Company agle 10 saal aur uske baad kitna cash banayegi, uska andaaza lagata hai, phir use aaj ke paise mein badalta hai. Yeh sabse poora method hai, aur aapke andaazon pe sabse zyada nirbhar bhi.</p>
+    <h1>DCF Calculator</h1>
+    <p class="lead">Business ki value uske kaam-kaaj (operations) ke profit se nikalta hai. Har saal profit ka kuch hissa growth ke liye dobara lagta hai, baaki free cash hai. Saara future free cash aaj ke paise mein badla jaata hai.</p>
   </div>
   <div class="calc">
     <form class="panel" onsubmit="return false" data-calc="dcf">
       <div class="group-title">Company ke numbers</div>
-      <div class="field"><label for="dcf-fcf">Free cash flow (FCF)</label><div class="inrow"><span>₹</span><input id="dcf-fcf" type="number" step="any" inputmode="decimal" value="1000"><span>crore</span></div><p class="hint">FCF = Cash from operations − Capital expenditure. Screener.in → “Cash Flows”. Ek-do ajeeb saalon ka asar kam karne ke liye 3 saal ka average lo.</p></div>
       <div class="grid2">
-        <div class="field"><label for="dcf-nd">Net debt</label><div class="inrow"><span>₹</span><input id="dcf-nd" type="number" step="any" inputmode="decimal" value="500"><span>crore</span></div><p class="hint">Borrowings − cash aur investments. Agar company ke paas debt se zyada cash hai to minus mein.</p></div>
-        <div class="field"><label for="dcf-sh">Shares ki sankhya</label><div class="inrow"><input id="dcf-sh" type="number" step="any" inputmode="decimal" value="50"><span>crore</span></div><p class="hint">Market cap ÷ share price, ya Screener → “Balance Sheet” → equity capital ÷ face value.</p></div>
+        <div class="field"><label for="dcf-nopat">Tax ke baad operating profit (NOPAT)</label><div class="inrow"><span>₹</span><input id="dcf-nopat" type="number" step="any" inputmode="decimal" value="1000"><span>crore</span></div><p class="hint">(Profit before tax + interest − other income) × 0.75. Cash aur investments se aane wali kamai isme nahi hai.</p></div>
+        <div class="field"><label for="dcf-roic">Return on capital (ROIC)</label><div class="inrow"><input id="dcf-roic" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div><p class="hint">NOPAT ÷ (equity + debt − cash − investments). Screener ka “ROCE” iske kareeb hota hai.</p></div>
+        <div class="field"><label for="dcf-nd">Net debt</label><div class="inrow"><span>₹</span><input id="dcf-nd" type="number" step="any" inputmode="decimal" value="500"><span>crore</span></div><p class="hint">Borrowings − cash − liquid funds. Doosri companies ke stakes ya customer advances mat ghatao.</p></div>
+        <div class="field"><label for="dcf-sh">Shares ki sankhya</label><div class="inrow"><input id="dcf-sh" type="number" step="any" inputmode="decimal" value="50"><span>crore</span></div><p class="hint">Market cap ÷ share price.</p></div>
       </div>
       <div class="group-title">Aapke andaaze</div>
       <div class="grid2">
-        <div class="field"><label for="dcf-g1">Growth, saal 1–5</label><div class="inrow"><input id="dcf-g1" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div></div>
-        <div class="field"><label for="dcf-g2">Growth, saal 6–10</label><div class="inrow"><input id="dcf-g2" type="number" step="any" inputmode="decimal" value="8"><span>%</span></div></div>
-        <div class="field"><label for="dcf-r">Discount rate</label><div class="inrow"><input id="dcf-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">Yeh woh saalana return hai jo aap chahte ho. Bade stable: 12%. Mid cap: 13–14%. Small ya risky: 15%+.</p></div>
-        <div class="field"><label for="dcf-tg">Terminal growth</label><div class="inrow"><input id="dcf-tg" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Saal 10 ke baad hamesha ki growth. 4–6% rakho.</p></div>
+        <div class="field"><label for="dcf-g1">Growth, saal 1–5</label><div class="inrow"><input id="dcf-g1" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">Saal 5 ke baad growth dheere-dheere terminal growth tak aati hai.</p></div>
+        <div class="field"><label for="dcf-years">Growth kitne saal mein normal ho</label><div class="inrow"><input id="dcf-years" type="number" step="1" inputmode="numeric" value="10"><span>saal</span></div><p class="hint">Zyadatar companies ke liye 10, lambe raaste wale strong brands ke liye 15.</p></div>
+        <div class="field"><label for="dcf-r">Discount rate</label><div class="inrow"><input id="dcf-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">Aap kitna saalana return chahte ho. Stock chunne pe company type ke hisaab se bhar jaata hai.</p></div>
+        <div class="field"><label for="dcf-tg">Terminal growth</label><div class="inrow"><input id="dcf-tg" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Uske baad hamesha ki growth. 4–6% rakho.</p></div>
+        <div class="field"><label for="dcf-ronic">Baad ke saalon mein naye nivesh pe return</label><div class="inrow"><input id="dcf-ronic" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">Badi hone ke baad company kitna achha nivesh karti hai. Normal 15%, strong brands 20%.</p></div>
+        <div class="field"><label for="dcf-fcfcheck">Asli free cash flow (sirf check)</label><div class="inrow"><span>₹</span><input id="dcf-fcfcheck" type="number" step="any" inputmode="decimal" placeholder="zaroori nahi"><span>crore</span></div><p class="hint">Cash from operations − capex, 3 saal ka average. Sirf warning ke liye.</p></div>
       </div>
       <div class="group-title">Aaj ke price se tulna</div>
       <div class="grid2">
-        <div class="field"><label for="dcf-price">Aaj ka share price</label><div class="inrow"><span>₹</span><input id="dcf-price" type="number" step="any" inputmode="decimal" value="380"></div></div>
+        <div class="field"><label for="dcf-price">Aaj ka share price</label><div class="inrow"><span>₹</span><input id="dcf-price" type="number" step="any" inputmode="decimal" value="300"></div></div>
         <div class="field"><label for="dcf-mos">Margin of safety</label><div class="inrow"><input id="dcf-mos" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div></div>
       </div>
     </form>
     <div class="panel sticky" id="dcf-out" aria-live="polite"></div>
   </div>
   <div class="explain">
-    <section><h2>Yeh tool kya karta hai</h2><p>Ek business ki value woh saara cash hai jo woh future mein banayega, aaj ke paise mein. 10 saal baad milne wale ₹100 ki value aaj ke ₹100 se kam hai, isliye har future saal ko “discount” kiya jaata hai.</p>
-      <div class="formula">Saal 1–10  : FCF aapki rate se badhta hai, har saal ÷ (1 + discount rate)^saal
-Terminal   : Saal-10 FCF × (1 + terminal g) ÷ (discount rate − terminal g)
+    <section><h2>Yeh tool kya karta hai</h2><p>Business ki value woh saara cash hai jo woh future mein banayega, aaj ke paise mein. Badhne ke liye company ko profit ka kuch hissa dobara lagana padta hai. Jis company ka return on capital zyada hai, use kam lagana padta hai, isliye uska zyada profit free cash banta hai. Isiliye ROIC zaroori hai.</p>
+      <div class="formula">Har saal    : NOPAT badhta hai; free cash = NOPAT × (1 − growth ÷ ROIC)
+Growth     : saal 1–5 aapki rate se, phir dheere-dheere terminal growth tak
+Terminal   : aakhri NOPAT × (1 + g) × (1 − g ÷ naye nivesh ka return) ÷ (discount rate − g)
 Equity     : Total value − net debt
 Fair price : Equity ÷ shares ki sankhya
-Range      : Discount rate ±1% aur terminal growth ±1%</div></section>
+Range      : Discount rate ±1% aur terminal growth ±1% (beech ki values)</div></section>
     <section><h2>Kiske liye hai</h2>
-      <div class="fit"><div><b>Inke liye sahi</b>Steady, positive free cash flow wali companies: FMCG (HUL, Nestle), IT (TCS, Infosys), pharma, utilities, consumer brands.</div><div class="no"><b>Inke liye nahi</b>Banks aur NBFCs (Bank tool use karo), loss wali companies, aur ek achhe saal pe nikale gaye cyclicals.</div></div></section>
-    <section><h2>Example</h2><p>FCF ₹1,000 crore, 5 saal 12% aur agle 5 saal 8% badhta hai. Discount rate 12%, terminal growth 5%, net debt ₹500 crore, 50 crore shares. Fair value lagbhag ₹430 per share aati hai, range ₹347 se ₹576. Value ka lagbhag 57% saal 10 ke baad ke saalon se aata hai, jo DCF mein normal hai.</p></section>
+      <div class="fit"><div><b>Inke liye sahi</b>Steady operating profit wali companies: FMCG (HUL, Nestle), IT (TCS, Infosys), pharma, utilities, consumer brands, aur defence companies ke liye second check.</div><div class="no"><b>Inke liye nahi</b>Banks aur NBFCs (Bank tool use karo), loss wali companies, aur ek achhe saal pe nikale gaye cyclicals.</div></div></section>
+    <section><h2>Example</h2><p>NOPAT ₹1,000 crore, ROIC 25%, growth 5 saal 12%, phir saal 10 tak dheere-dheere 5%. Discount rate 12%, naye nivesh pe return 15%, net debt ₹500 crore, 50 crore shares. Saal 1 mein company lagbhag aadha profit dobara lagati hai (12 ÷ 25), to free cash lagbhag ₹520 crore. Fair value lagbhag ₹270 per share, range ₹231 se ₹321.</p></section>
     <section><h2>Aam galtiyan</h2><ul>
+      <li>Cash se aane wali kamai ko profit mein ginna aur wahi cash alag se bhi jodna.</li>
+      <li>Customer advances (defence mein aam) ko company ka apna cash maan lena.</li>
       <li>Terminal growth bahut zyada rakhna. Yeh discount rate se kam aur India ki lambi growth (4–6%) ke aas-paas honi chahiye.</li>
-      <li>Pichhle 5 saal ki 25% growth ko agle 10 saal ke liye copy kar dena.</li>
-      <li>Debt aur cash bhool jaana, ya bonus/split ke baad purana share count use karna.</li>
-      <li>Indian rupee cash flow pe US wala discount rate (8–9%) lagana.</li>
+      <li>Pichhle 5 saal ki growth ko agle 10 saal ke liye copy kar dena.</li>
       <li>Ek exact number pe atak jaana. Uske bajaye sensitivity table dekho.</li>
     </ul></section>
   </div>
@@ -483,30 +493,31 @@ Range      : Discount rate ±1% aur terminal growth ±1%</div></section>
   <div class="hero">
     <div class="eyebrow">Calculator · Ready</div>
     <h1>Reverse DCF</h1>
-    <p class="lead">Sawaal ulta kar deta hai. Growth ka andaaza lagane ke bajaye poochta hai: “Aaj ke price pe, is company ko agle 10 saal har saal kitna badhna padega?” Phir aap tay karo ki yeh mumkin hai ya nahi.</p>
+    <p class="lead">Sawaal ulta kar deta hai. Growth ka andaaza lagane ke bajaye poochta hai: “Aaj ke price pe is company ko kitna tez badhna padega?” Phir aap tay karo ki yeh mumkin hai ya nahi.</p>
   </div>
   <div class="calc">
     <form class="panel" onsubmit="return false" data-calc="reverse">
       <div class="group-title">Company ke numbers</div>
-      <div class="field"><label for="rv-mcap">Market cap</label><div class="inrow"><span>₹</span><input id="rv-mcap" type="number" step="any" inputmode="decimal" value="30000"><span>crore</span></div><p class="hint">Screener.in ya NSE pe company page ke upar.</p></div>
+      <div class="field"><label for="rv-mcap">Market cap</label><div class="inrow"><span>₹</span><input id="rv-mcap" type="number" step="any" inputmode="decimal" value="20000"><span>crore</span></div><p class="hint">Screener.in ya NSE pe company page ke upar.</p></div>
       <div class="grid2">
-        <div class="field"><label for="rv-fcf">Free cash flow</label><div class="inrow"><span>₹</span><input id="rv-fcf" type="number" step="any" inputmode="decimal" value="1000"><span>crore</span></div><p class="hint">(Cash from operations − capex) ka 3 saal ka average.</p></div>
+        <div class="field"><label for="rv-nopat">Tax ke baad operating profit (NOPAT)</label><div class="inrow"><span>₹</span><input id="rv-nopat" type="number" step="any" inputmode="decimal" value="1000"><span>crore</span></div></div>
+        <div class="field"><label for="rv-roic">Return on capital (ROIC)</label><div class="inrow"><input id="rv-roic" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div></div>
         <div class="field"><label for="rv-nd">Net debt</label><div class="inrow"><span>₹</span><input id="rv-nd" type="number" step="any" inputmode="decimal" value="0"><span>crore</span></div><p class="hint">Agar cash zyada hai to minus mein.</p></div>
         <div class="field"><label for="rv-r">Discount rate</label><div class="inrow"><input id="rv-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div></div>
-        <div class="field"><label for="rv-tg">Terminal growth</label><div class="inrow"><input id="rv-tg" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div></div>
       </div>
       <div class="group-title">Aapki raay</div>
-      <div class="field"><label for="rv-hist">Company ki asli purani growth</label><div class="inrow"><input id="rv-hist" type="number" step="any" inputmode="decimal" value="15"><span>% saalana</span></div><p class="hint">Screener → “Compounded Profit Growth” → 5 ya 10 saal. Sirf tulna ke liye.</p></div>
+      <div class="field"><label for="rv-hist">Company ki asli purani growth</label><div class="inrow"><input id="rv-hist" type="number" step="any" inputmode="decimal" value="15"><span>% saalana</span></div><p class="hint">Sales growth, EPS growth (5 aur 10 saal) aur ROE × rakha hua hissa, inka beech wala. Sirf tulna ke liye.</p></div>
     </form>
     <div class="panel sticky" id="reverse-out" aria-live="polite"></div>
   </div>
   <div class="explain">
-    <section><h2>Yeh tool kya karta hai</h2><p>Normal DCF mein growth ka andaaza lagana padta hai, jo sabse mushkil hai. Reverse DCF aaj ka price fix karke ulta chalta hai, aur woh growth nikalta hai jo price mein pehle se maani gayi hai.</p>
-      <div class="formula">Aisi growth g dhundho ki:
-DCF value (10 saal g pe, phir terminal growth) = Market cap + net debt</div></section>
+    <section><h2>Yeh tool kya karta hai</h2><p>Normal DCF mein growth ka andaaza lagana padta hai, jo sabse mushkil hai. Reverse DCF aaj ka price fix karke ulta chalta hai aur woh growth nikalta hai jo price mein pehle se maani gayi hai. Iska dhaancha DCF page jaisa hi hai (5 saal growth, phir dheere-dheere terminal growth).</p>
+      <div class="formula">Aisi growth g (saal 1–5) dhundho ki:
+DCF value (wahi fade, terminal growth, ROIC) = Market cap + net debt
+Discount rate −1% aur +1% pe bhi dikhaya jaata hai</div></section>
     <section><h2>Kiske liye hai</h2>
-      <div class="fit"><div><b>Inke liye sahi</b>Mehenge ya tez badhne wale stocks, new-age companies, aur aapke kisi bhi DCF ka reality check.</div><div class="no"><b>Inke liye nahi</b>Banks aur NBFCs, aur jin companies ka 3 saal ka average free cash flow minus mein hai.</div></div></section>
-    <section><h2>Example</h2><p>Ek company ka market cap ₹30,000 crore hai, koi debt nahi, aur free cash flow ₹1,000 crore. 12% discount rate pe, market price maan raha hai ki cash flow 10 saal tak lagbhag 16% saalana badhega. Agar company pehle 15% saalana badhi hai, to price uske record ke kareeb hai. Yeh sasta nahi hai, aur slowdown ki jagah kam hai.</p></section>
+      <div class="fit"><div><b>Inke liye sahi</b>Mehenge ya tez badhne wale stocks, new-age companies, aur aapke kisi bhi DCF ka reality check.</div><div class="no"><b>Inke liye nahi</b>Banks aur NBFCs, aur jin companies ka abhi operating profit hi nahi hai.</div></div></section>
+    <section><h2>Example</h2><p>Market cap ₹20,000 crore, koi debt nahi, NOPAT ₹1,000 crore, ROIC 25%. 12% discount rate pe price maan raha hai ki 5 saal lagbhag 22% saalana growth hogi, phir dheemi. 11% pe yeh lagbhag 17% hai, 13% pe lagbhag 26%. Agar company pehle 15% badhi hai, to price uske record se kaafi zyada ummeed kar raha hai.</p></section>
     <section><h2>Jawab kaise padhein</h2><ul>
       <li>Implied growth company ki purani growth se kaafi kam: market shayad zyada nirasha mein hai.</li>
       <li>Implied growth purani growth ke aas-paas: price normal business maan ke chal raha hai.</li>
@@ -520,16 +531,18 @@ DCF value (10 saal g pe, phir terminal growth) = Market cap + net debt</div></se
   <div class="hero">
     <div class="eyebrow">Calculator · Ready</div>
     <h1>Bank &amp; NBFC Fair Value</h1>
-    <p class="lead">Banks ki value unki book value aur us pe kitna profit kamate hain (ROE), us se nikalti hai. Jo bank apni cost of capital se zyada kamata hai, woh book value se upar trade karne ka haqdaar hai.</p>
+    <p class="lead">Bank ki value uski book value hai, plus woh extra profit jo woh cost of equity se upar kamata hai, jab tak kama sake. Bank profit ka kuch hissa rakhta hai, isliye book value badhti rehti hai.</p>
   </div>
   <div class="calc">
     <form class="panel" onsubmit="return false" data-calc="bank">
       <div class="group-title">Bank ke numbers</div>
       <div class="grid2">
         <div class="field"><label for="bk-bv">Book value per share</label><div class="inrow"><span>₹</span><input id="bk-bv" type="number" step="any" inputmode="decimal" value="100"></div><p class="hint">Screener.in ke upar wale ratios → “Book Value”.</p></div>
-        <div class="field"><label for="bk-roe">ROE (sustainable)</label><div class="inrow"><input id="bk-roe" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">5 saal ka average lo, ek achha saal nahi.</p></div>
-        <div class="field"><label for="bk-r">Cost of equity</label><div class="inrow"><input id="bk-r" type="number" step="any" inputmode="decimal" value="12"><span>%</span></div><p class="hint">Bada private bank ~12%, PSU ya chhota bank 13–15%.</p></div>
-        <div class="field"><label for="bk-g">Lambi growth</label><div class="inrow"><input id="bk-g" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Hamesha ki growth. 4–7% rakho.</p></div>
+        <div class="field"><label for="bk-roe">Aaj ka ROE</label><div class="inrow"><input id="bk-roe" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">3 saal ka average. Saal 10 tak dheere-dheere cost of equity + 2% tak aata hai.</p></div>
+        <div class="field"><label for="bk-pay">Dividend payout</label><div class="inrow"><input id="bk-pay" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div><p class="hint">Profit ka kitna hissa dividend mein jaata hai. Baaki se book badhti hai.</p></div>
+        <div class="field"><label for="bk-r">Cost of equity</label><div class="inrow"><input id="bk-r" type="number" step="any" inputmode="decimal" value="11.5"><span>%</span></div><p class="hint">Bada private bank 11.5%, PSU bank ya NBFC 12.5%, small finance bank 13%.</p></div>
+        <div class="field"><label for="bk-g">Lambi growth</label><div class="inrow"><input id="bk-g" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Saal 10 ke baad hamesha ki growth. 4–6% rakho.</p></div>
+        <div class="field"><label for="bk-subs">Subsidiaries ki value per share</label><div class="inrow"><span>₹</span><input id="bk-subs" type="number" step="any" inputmode="decimal" value="0"></div><p class="hint">Zaroori nahi. Listed subsidiaries: market value × stake, 20% kam karke, unki book value ghata ke, ÷ bank ke shares.</p></div>
       </div>
       <div class="field"><label for="bk-npa">Gross NPA</label><div class="inrow"><input id="bk-npa" type="number" step="any" inputmode="decimal" value="2"><span>%</span></div><p class="hint">Bank ki quarterly results presentation se. Sirf warning ke liye.</p></div>
       <div class="group-title">Aaj ke price se tulna</div>
@@ -541,17 +554,68 @@ DCF value (10 saal g pe, phir terminal growth) = Market cap + net debt</div></se
     <div class="panel sticky" id="bank-out" aria-live="polite"></div>
   </div>
   <div class="explain">
-    <section><h2>Yeh tool kya karta hai</h2><p>Bank ke liye udhaar ka paisa hi uska kachcha maal hai, isliye free cash flow aur EV/EBITDA galat jawab dete hain. Yeh tool bank ke ROE se fair price-to-book (P/B) nikalta hai. Iska jawab wahi aata hai jo professional sites ka Excess Return model deta hai.</p>
-      <div class="formula">Fair P/B   = (ROE − g) ÷ (Cost of equity − g)
-Fair price = Fair P/B × Book value per share
-Range      : Cost of equity ±1%</div></section>
+    <section><h2>Yeh tool kya karta hai</h2><p>Bank ke liye udhaar ka paisa hi uska kachcha maal hai, isliye free cash flow aur EV/EBITDA galat jawab dete hain. Yeh tool wahi excess-return model use karta hai jo professional analysts banks ke liye use karte hain: value = book value + cost of equity se upar ke saare future profit ki aaj ki value.</p>
+      <div class="formula">Book har saal badhti hai : × (1 + ROE × (1 − payout))
+ROE                  : aaj ke ROE se saal 10 tak cost of equity + 2% tak
+Extra profit         : (ROE − cost of equity) × pichhle saal ki book
+Value                = book + 10 saal ke extra profit ki PV + baaki ki PV (g se badhti)
+                       + subsidiaries
+Range                : Cost of equity ±1%</div></section>
     <section><h2>Kiske liye hai</h2>
       <div class="fit"><div><b>Inke liye sahi</b>Banks (HDFC Bank, SBI, ICICI), NBFCs (Bajaj Finance), housing finance companies, general insurers.</div><div class="no"><b>Inke liye nahi</b>Life insurers (unke liye embedded value hoti hai), aur normal companies. Bad loans (NPA) zyada hon to bhi bharosemand nahi.</div></div></section>
-    <section><h2>Example</h2><p>Book value ₹100, ROE 15%, cost of equity 12%, lambi growth 5%. Fair P/B = (15 − 5) ÷ (12 − 5) = 1.43. Fair price = ₹143, range lagbhag ₹125 se ₹167. Agar share ₹180 (P/B 1.8) pe hai, to market 15% se zyada ROE ki ummeed kar raha hai.</p></section>
+    <section><h2>Example</h2><p>Book value ₹100, ROE 15%, payout 25%, cost of equity 12%, lambi growth 5%. Shuru mein book lagbhag 11% saalana badhti hai. Fair value lagbhag ₹147 (fair P/B 1.47), range lagbhag ₹138 se ₹158. Agar share ₹180 (P/B 1.8) pe hai, to market lambe samay tak zyada ROE maan raha hai, ya subsidiaries ki value jod raha hai.</p></section>
     <section><h2>Aam galtiyan</h2><ul>
       <li>NPA aur provisions check kiye bina book value pe bharosa karna.</li>
       <li>Ek saal ka peak ROE use karna.</li>
+      <li>Listed subsidiaries (insurance, AMC, NBFC) ki value bhool jaana.</li>
       <li>Bank ke liye DCF tool use karna.</li>
+    </ul></section>
+  </div>
+</div>
+
+<!-- ORDER BOOK -->
+<div class="view" data-view="ob" hidden>
+  <div class="hero">
+    <div class="eyebrow">Calculator · Ready</div>
+    <h1>Order Book Value</h1>
+    <p class="lead">Un companies ke liye jinki kamai bade order book se aati hai, jaise defence aur EPC companies. Purana profit pehle se mile orders ko nahi dikhata, isliye yeh tool order book se 2 saal aage ki kamai nikalta hai.</p>
+  </div>
+  <div class="calc">
+    <form class="panel" onsubmit="return false" data-calc="ob">
+      <div class="group-title">Company ke numbers</div>
+      <div class="grid2">
+        <div class="field"><label for="ob-rev">Sales, pichhle 12 mahine</label><div class="inrow"><span>₹</span><input id="ob-rev" type="number" step="any" inputmode="decimal" value="3000"><span>crore</span></div></div>
+        <div class="field"><label for="ob-ob">Order book</label><div class="inrow"><span>₹</span><input id="ob-ob" type="number" step="any" inputmode="decimal" value="15000"><span>crore</span></div><p class="hint">Latest results presentation ya Screener ke “Key Insights” se.</p></div>
+        <div class="field"><label for="ob-years">Order book poora karne mein kitne saal</label><div class="inrow"><input id="ob-years" type="number" step="any" inputmode="decimal" placeholder="auto"><span>saal</span></div><p class="hint">Khaali chhodo to auto: order book ÷ sales, max 4 saal.</p></div>
+        <div class="field"><label for="ob-margin">Normal EBITDA margin</label><div class="inrow"><input id="ob-margin" type="number" step="any" inputmode="decimal" value="18"><span>%</span></div><p class="hint">Pichhle 5 saal ka median, other income ke bina.</p></div>
+        <div class="field"><label for="ob-depint">Depreciation + interest</label><div class="inrow"><span>₹</span><input id="ob-depint" type="number" step="any" inputmode="decimal" value="100"><span>crore</span></div><p class="hint">Pichhle 12 mahine.</p></div>
+        <div class="field"><label for="ob-sh">Shares ki sankhya</label><div class="inrow"><input id="ob-sh" type="number" step="any" inputmode="decimal" value="40"><span>crore</span></div></div>
+        <div class="field"><label for="ob-fpe">Fair PE</label><div class="inrow"><input id="ob-fpe" type="number" step="any" inputmode="decimal" value="40"><span>guna</span></div><p class="hint">Stock ka apna 5 saal ka median PE, max 45. Defence PSUs ke liye brokers lagbhag 40–45 lete hain.</p></div>
+        <div class="field"><label for="ob-hc">Execution haircut</label><div class="inrow"><input id="ob-hc" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">Delivery aur payment mein deri ke liye katauti. 15–25%.</p></div>
+      </div>
+      <div class="group-title">Aaj ke price se tulna</div>
+      <div class="grid2">
+        <div class="field"><label for="ob-price">Aaj ka share price</label><div class="inrow"><span>₹</span><input id="ob-price" type="number" step="any" inputmode="decimal" value="350"></div></div>
+        <div class="field"><label for="ob-mos">Margin of safety</label><div class="inrow"><input id="ob-mos" type="number" step="any" inputmode="decimal" value="35"><span>%</span></div></div>
+      </div>
+    </form>
+    <div class="panel sticky" id="ob-out" aria-live="polite"></div>
+  </div>
+  <div class="explain">
+    <section><h2>Yeh tool kya karta hai</h2><p>Brokers defence aur EPC companies ki value order book se bani 2 saal aage ki kamai pe nikalte hain. Yeh tool wahi aasaan tareeke se karta hai, aur other income chhod deta hai (uska bada hissa customer advances pe interest hai).</p>
+      <div class="formula">Orders se saalana sales = order book ÷ poora karne ke saal
+Growth     = (woh ÷ aaj ki sales)^(1/2) − 1, max 30% saalana
+2 saal baad sales = aaj ki sales × (1 + growth)²
+2 saal baad profit = (sales × margin − depreciation aur interest) × (1 − 25.2% tax)
+Fair price = 2 saal baad ka EPS × fair PE × (1 − haircut)
+Range      = fair PE −20% se +20%</div></section>
+    <section><h2>Kiske liye hai</h2>
+      <div class="fit"><div><b>Inke liye sahi</b>Defence companies (BDL, HAL, BEL, Mazagon Dock, Cochin Shipyard) aur L&amp;T jaisi EPC companies.</div><div class="no"><b>Inke liye nahi</b>Roz bechne wali companies jinke paas bada order book nahi, banks aur holding companies.</div></div></section>
+    <section><h2>Example</h2><p>Sales ₹3,000 crore, order book ₹15,000 crore (5 saal ki sales, to 4 saal mein poora). Orders se sales = ₹3,750 crore saalana, growth lagbhag 12%. 2 saal baad sales ₹3,750 crore, margin 18%, to profit lagbhag ₹421 crore aur EPS ₹10.5. 40 guna aur 15% haircut se fair price lagbhag ₹358, range ₹286 se ₹430.</p></section>
+    <section><h2>Aam galtiyan</h2><ul>
+      <li>Maan lena ki poora order book jaldi sales ban jayega. Defence orders mein aksar 5–8 saal lagte hain.</li>
+      <li>Customer advances pe mile interest ko company ka apna profit ginna.</li>
+      <li>Ek achhe saal ka peak margin use karna.</li>
     </ul></section>
   </div>
 </div>
@@ -799,93 +863,171 @@ Range      = discount ±10%</div></section>
     return res;
   }
 
-  // Present value of 10 years of free cash flow + terminal value.
-  // fcf, netDebt in Rs crore; shares in crore. Returns equity value per share.
-  function dcfCore(fcf, g1, g2, r, tg, netDebt, shares) {
-    var cf = fcf, pv = 0, rows = [];
-    for (var t = 1; t <= 10; t++) {
-      cf = cf * (1 + p(t <= 5 ? g1 : g2));
-      var d = cf / Math.pow(1 + p(r), t);
-      pv += d;
-      rows.push({ year: t, cf: cf, pv: d });
+  // ---- Types: default settings by kind of company ----
+  var DEF = {
+    normal:     { ke: 12,   mos: 25, years: 10, ronic: 15, gcap: 15 },
+    quality:    { ke: 11.5, mos: 20, years: 15, ronic: 20, gcap: 20 },
+    cyclical:   { ke: 13,   mos: 35, years: 10, ronic: 13, gcap: 12 },
+    orderbook:  { ke: 12.5, mos: 35, years: 10, ronic: 15, gcap: 20 },
+    newage:     { ke: 14,   mos: 40, years: 15, ronic: 18, gcap: 25 },
+    bank:       { ke: 11.5, mos: 25 },
+    insurer:    { ke: 12,   mos: 25 },
+    holding:    { ke: 12,   mos: 30 },
+    realestate: { ke: 13,   mos: 35, years: 10, ronic: 13, gcap: 15 }
+  };
+  function defaults(type, label) {
+    var d = {}, s = DEF[type] || DEF.normal;
+    for (var k in s) d[k] = s[k];
+    if (type === 'bank' && label) {
+      if (/small finance/i.test(label)) d.ke = 13;
+      else if (/PSU|NBFC|finance|lender|insurer/i.test(label)) d.ke = 12.5;
     }
-    var tv = cf * (1 + p(tg)) / (p(r) - p(tg));
-    var pvTV = tv / Math.pow(1 + p(r), 10);
-    var ev = pv + pvTV;
-    var equity = ev - netDebt;
-    return { perShare: equity / shares, ev: ev, equity: equity, pvCF: pv, pvTV: pvTV, rows: rows };
+    return d;
   }
 
-  function dcfValue(o) {
-    var errors = [], warnings = [];
-    if (!(o.fcf > 0)) errors.push('Free cash flow 0 se zyada hona chahiye. Minus mein hai to Reverse DCF use karo.');
+  // ---- DCF on operating profit (value-driver method) ----
+  // Cash flow each year = NOPAT x (1 - growth / ROIC). Growth: g1 for years 1-5,
+  // then a straight-line fade to terminal growth by the last year.
+  function growthPath(g1, tg, n) {
+    var out = [];
+    for (var t = 1; t <= n; t++) out.push(t <= 5 ? g1 : g1 + (tg - g1) * (t - 5) / (n - 5));
+    return out;
+  }
+  var clampRR = function (x) { return Math.max(0, Math.min(x, 0.95)); };
+  function dcfCore(o, r, tg) {
+    var n = o.years || 10, path = growthPath(o.g1, tg, n), nopat = o.nopat, pv = 0, rows = [];
+    for (var t = 1; t <= n; t++) {
+      var g = path[t - 1];
+      nopat = nopat * (1 + p(g));
+      var fcf = nopat * (1 - clampRR(p(g) / p(o.roic)));
+      var d = fcf / Math.pow(1 + p(r), t);
+      pv += d; rows.push({ year: t, g: g, nopat: nopat, fcf: fcf, pv: d });
+    }
+    var tv = nopat * (1 + p(tg)) * (1 - clampRR(p(tg) / p(o.ronic))) / (p(r) - p(tg));
+    var pvTV = tv / Math.pow(1 + p(r), n);
+    var ev = pv + pvTV, equity = ev - (o.netDebt || 0);
+    return { perShare: equity / o.shares, ev: ev, equity: equity, pvCF: pv, pvTV: pvTV, rows: rows, firstFcf: rows[0].fcf / (1 + p(rows[0].g)) };
+  }
+  function dcfChecks(o, errors) {
+    if (!(o.nopat > 0)) errors.push('Tax ke baad operating profit 0 se zyada hona chahiye. Loss wali company ke liye Reverse DCF tool use karo.');
+    if (!(o.roic > 0)) errors.push('Return on capital (ROIC) 0 se zyada hona chahiye.');
     if (!(o.shares > 0)) errors.push('Shares ki sankhya 0 se zyada honi chahiye.');
     if (!(o.r > 0)) errors.push('Discount rate 0 se zyada hona chahiye.');
     if (o.tg >= o.r) errors.push('Terminal growth discount rate se kam honi chahiye, warna value anant (infinite) ho jaati hai.');
+  }
+  function dcfValue(o) {
+    var errors = [], warnings = [];
+    dcfChecks(o, errors);
     if (errors.length) return { errors: errors, warnings: warnings };
     if (o.tg > 7) warnings.push('Hamesha ke liye 7% se upar terminal growth bahut zyada hai. India ke liye zyadatar analysts 4–6% lete hain.');
-    if (o.g1 > 20 || o.g2 > 15) warnings.push('20% (saal 1–5) ya 15% (saal 6–10) se upar growth kam hi hoti hai. Kam number bhi daal ke dekho.');
+    if (o.g1 > 20) warnings.push('5 saal tak 20% saalana se zyada growth kam hi hoti hai. Kam number bhi daal ke dekho.');
     if (o.r < 10) warnings.push('10% se kam discount rate India ke liye kam hai (10 saal ka G-Sec lagbhag 7.3%). Large caps ke liye aam taur pe 12%.');
-    var base = dcfCore(o.fcf, o.g1, o.g2, o.r, o.tg, o.netDebt, o.shares);
+    if (p(o.g1) / p(o.roic) > 0.95) warnings.push('Growth return on capital ke mukable bahut zyada hai, isliye lagbhag saara profit dobara lagana padega. ROIC check karo.');
+    var base = dcfCore(o, o.r, o.tg);
     if (base.pvTV / base.ev > 0.75) warnings.push('Value ka 75% se zyada terminal value se aa raha hai. Result lambe andaazon pe bahut nirbhar hai.');
+    if (o.fcfCheck != null && base.firstFcf > 0 && (o.fcfCheck > base.firstFcf * 2 || o.fcfCheck < base.firstFcf / 2)) warnings.push('Company ka asli free cash flow is model ke cash flow se bahut alag hai. Annual report mein capex aur working capital check karo.');
     var grid = [];
     [o.r - 1, o.r, o.r + 1].forEach(function (rr) {
       var row = [];
-      [o.tg - 1, o.tg, o.tg + 1].forEach(function (tt) {
-        row.push(tt < rr && rr > 0 ? dcfCore(o.fcf, o.g1, o.g2, rr, tt, o.netDebt, o.shares).perShare : null);
-      });
+      [o.tg - 1, o.tg, o.tg + 1].forEach(function (tt) { row.push(tt < rr && rr > 0 ? dcfCore(o, rr, tt).perShare : null); });
       grid.push({ r: rr, values: row });
     });
     var all = [];
     grid.forEach(function (g) { g.values.forEach(function (v) { if (v !== null) all.push(v); }); });
-    return {
-      errors: errors, warnings: warnings, base: base.perShare,
-      low: Math.min.apply(null, all), high: Math.max.apply(null, all),
-      tgCols: [o.tg - 1, o.tg, o.tg + 1], grid: grid, detail: base
-    };
+    all.sort(function (a, b) { return a - b; });
+    return { errors: errors, warnings: warnings, base: base.perShare, low: all[1], high: all[all.length - 2],
+      tgCols: [o.tg - 1, o.tg, o.tg + 1], grid: grid, detail: base };
   }
 
-  // Reverse DCF: what yearly growth for 10 years makes the DCF equal today's price?
+  // Reverse DCF: the growth for years 1-5 (then the same fade) that makes value = price
+  function solveGrowth(o, r, target) {
+    var ev = function (g) { var q = {}; for (var k in o) q[k] = o[k]; q.g1 = g; q.netDebt = 0; q.shares = 1; return dcfCore(q, r, o.tg).ev; };
+    var lo = -30, hi = 120;
+    if (ev(lo) > target) return { g: null, note: 'below' };
+    if (ev(hi) < target) return { g: null, note: 'above' };
+    for (var i = 0; i < 100; i++) { var mid = (lo + hi) / 2; if (ev(mid) < target) lo = mid; else hi = mid; }
+    return { g: (lo + hi) / 2 };
+  }
   function reverseDcf(o) {
     var errors = [], warnings = [];
     if (!(o.mcap > 0)) errors.push('Market cap 0 se zyada hona chahiye.');
-    if (!(o.fcf > 0)) errors.push('Free cash flow 0 se zyada hona chahiye. Latest saal minus mein ho to 3 saal ka average lo.');
-    if (o.tg >= o.r) errors.push('Terminal growth discount rate se kam honi chahiye.');
+    o.shares = 1; dcfChecks(o, errors);
     if (errors.length) return { errors: errors, warnings: warnings };
-    var target = o.mcap + o.netDebt;
-    var ev = function (g) { return dcfCore(o.fcf, g, g, o.r, o.tg, 0, 1).ev; };
-    var lo = -50, hi = 150;
-    if (ev(lo) > target) return { errors: errors, warnings: warnings, impliedGrowth: null, note: 'below' };
-    if (ev(hi) < target) return { errors: errors, warnings: warnings, impliedGrowth: null, note: 'above' };
-    for (var i = 0; i < 200; i++) {
-      var mid = (lo + hi) / 2;
-      if (ev(mid) < target) lo = mid; else hi = mid;
-    }
-    var g = (lo + hi) / 2;
-    if (g > 25) warnings.push('Market 10 saal tak har saal 25% se zyada growth maan raha hai. Bahut kam companies ne aisa kabhi kiya hai.');
-    return { errors: errors, warnings: warnings, impliedGrowth: g };
+    var target = o.mcap + (o.netDebt || 0), s = solveGrowth(o, o.r, target);
+    if (s.g === null) return { errors: errors, warnings: warnings, impliedGrowth: null, note: s.note };
+    var lo = solveGrowth(o, o.r - 1, target), hi = solveGrowth(o, o.r + 1, target);
+    if (s.g > 25) warnings.push('Market 25% saalana se zyada growth maan raha hai. Bahut kam companies itni der tak aisa kar paayi hain.');
+    return { errors: errors, warnings: warnings, impliedGrowth: s.g, atLowR: lo.g, atHighR: hi.g };
   }
 
-  // Bank / NBFC: Justified P/B = (ROE - g) / (r - g)
+  // Bank / NBFC: 2-stage excess-return model.
+  // Book grows by ROE x (1 - payout). ROE fades in a straight line to (cost of equity + 2%)
+  // by year N (or stays at today's ROE if that is lower). Value = book + PV of excess returns.
+  function bankCore(o, ke) {
+    var n = o.years || 10, roe0 = o.roe, roeT = Math.min(o.roe, ke + 2), bv = o.bvps, val = o.bvps;
+    for (var t = 1; t <= n; t++) {
+      var roe = roe0 + (roeT - roe0) * t / n;
+      val += p(roe - ke) * bv / Math.pow(1 + p(ke), t);
+      bv = bv * (1 + p(roe) * (1 - p(o.payout)));
+    }
+    val += p(roeT - ke) * bv / (p(ke) - p(o.g)) / Math.pow(1 + p(ke), n);
+    return val + (o.subs || 0);
+  }
   function bankValue(o) {
     var errors = [], warnings = [];
     if (!(o.bvps > 0)) errors.push('Book value per share 0 se zyada honi chahiye.');
     if (o.g >= o.r) errors.push('Lambi growth cost of equity se kam honi chahiye.');
-    if (!(o.roe > o.g)) errors.push('Is formula ke liye ROE lambi growth se zyada hona chahiye.');
+    if (!(o.roe > 0)) errors.push('ROE 0 se zyada hona chahiye.');
+    if (o.payout < 0 || o.payout >= 100) errors.push('Dividend payout 0 aur 99% ke beech hona chahiye.');
     if (errors.length) return { errors: errors, warnings: warnings };
-    var pb = function (r) { return (o.roe - o.g) / (r - o.g); };
-    var base = pb(o.r) * o.bvps;
-    var vals = [o.r - 1, o.r + 1].filter(function (r) { return r > o.g; }).map(function (r) { return pb(r) * o.bvps; });
+    var base = bankCore(o, o.r);
+    var vals = [o.r - 1, o.r + 1].filter(function (r) { return r > o.g; }).map(function (r) { return bankCore(o, r); });
     vals.push(base);
     if (o.roe > 22) warnings.push('Banking mein 22% se upar ROE lambe samay tak kam hi tikta hai. 5 saal ka average ROE try karo.');
     if (o.gnpa > 3) warnings.push('Gross NPA 3% se upar matlab book value shayad zyada dikh rahi hai. Extra dhyan rakho.');
-    return {
-      errors: errors, warnings: warnings, base: base, fairPB: pb(o.r),
+    if (o.roe < o.r) warnings.push('ROE cost of equity se kam hai, isliye bank ki value uski book value se kam hai.');
+    return { errors: errors, warnings: warnings, base: base, fairPB: (base - (o.subs || 0)) / o.bvps,
       low: Math.min.apply(null, vals), high: Math.max.apply(null, vals),
-      currentPB: o.price > 0 ? o.price / o.bvps : null
-    };
+      currentPB: o.price > 0 ? o.price / o.bvps : null, bookGrowth: o.roe * (1 - p(o.payout)) };
   }
 
+  // Order book: forward earnings for companies paid out of a big order book (defence, EPC)
+  function obValue(o) {
+    var errors = [], warnings = [];
+    if (!(o.rev > 0)) errors.push('Sales (pichhle 12 mahine) 0 se zyada honi chahiye.');
+    if (!(o.ob > 0)) errors.push('Order book 0 se zyada hona chahiye.');
+    if (!(o.margin > 0)) errors.push('EBITDA margin must be more than 0.');
+    if (!(o.shares > 0)) errors.push('Shares ki sankhya 0 se zyada honi chahiye.');
+    if (!(o.fairPE > 0)) errors.push('Fair PE 0 se zyada hona chahiye.');
+    if (errors.length) return { errors: errors, warnings: warnings };
+    var yrs = o.years > 0 ? o.years : Math.min(o.ob / o.rev, 4);
+    yrs = Math.max(yrs, 1);
+    var annual = o.ob / yrs;
+    var g = Math.max(-0.2, Math.min(Math.sqrt(annual / o.rev) - 1, 0.30));
+    var rev2 = o.rev * Math.pow(1 + g, 2);
+    var pbt2 = rev2 * p(o.margin) - (o.depInt || 0) * (1 + g);
+    var eps2 = pbt2 * (1 - p(o.tax == null ? 25.2 : o.tax)) / o.shares;
+    if (!(eps2 > 0)) return { errors: ['In numbers se aage ka profit 0 se kam aata hai. Margin check karo.'], warnings: warnings };
+    var hc = 1 - p(o.haircut || 0);
+    var base = eps2 * o.fairPE * hc;
+    if (o.ob / o.rev > 6) warnings.push('Order book 6 saal ki sales se zyada hai. Kaam lamba chalega, isliye deri ka asli khatra hai.');
+    if (Math.sqrt(annual / o.rev) - 1 > 0.30) warnings.push('Order book se nikli growth 30% saalana se upar hai, isliye 30% pe rok di gayi.');
+    if (o.fairPE > 50) warnings.push('50 se upar fair PE defence companies ke liye bhi bahut zyada hai. Brokers zyadatar 40–45 guna lete hain.');
+    return { errors: errors, warnings: warnings, base: base, low: eps2 * o.fairPE * 0.8 * hc, high: eps2 * o.fairPE * 1.2 * hc,
+      growth: g * 100, rev2: rev2, eps2: eps2, execYears: yrs, coverage: o.ob / o.rev };
+  }
+
+  // Combine the main methods. If they disagree by more than 1.5x, give no single number.
+  function combine(rows, weights) {
+    var ok = rows.filter(function (x) { return x && isFinite(x.base) && x.base > 0; });
+    if (!ok.length) return null;
+    var bases = ok.map(function (x) { return x.base; });
+    var mx = Math.max.apply(null, bases), mn = Math.min.apply(null, bases);
+    if (ok.length > 1 && mx / mn > 1.5) return { agree: false, ratio: mx / mn, min: mn, max: mx };
+    var ws = 0, b = 0, lo = 0, hi = 0;
+    ok.forEach(function (x) { var w = (weights && weights[x.k]) || 1; ws += w; b += w * x.base; lo += w * x.low; hi += w * x.high; });
+    return { agree: true, base: b / ws, low: lo / ws, high: hi / ws };
+  }
 
   // Graham: Graham Number, revised formula (1974), India-tweaked formula
   function grahamValue(o) {
@@ -982,34 +1124,41 @@ Range      = discount ±10%</div></section>
                   graham: ['warn', 'Cyclical ke liye 5 saal ka average EPS lo, warna cycle ke top pe Graham bahut sasta dikhayega.'], ddm: ['warn', 'Cyclical ka dividend profit ke saath upar-neeche hota hai. 5 saal ka average dividend lo.'], ev: ['ok'], nav: ['no', 'Yeh operating company hai, holding company nahi.'] },
     newage:     { bank: ['no', 'Yeh bank ya NBFC nahi hai. Bank tool sirf lenders pe kaam karta hai.'], pe: ['warn', 'New-age companies ka profit naya ya patla hai, isliye PE bahut zyada aur upar-neeche hota hai. Sirf rough check ke liye use karo.'], dcf: ['warn', 'DCF tabhi kaam karta hai jab aap bade profit ka saaf raasta maano. Result aapke andaazon se bahut badalta hai.'], reverse: ['ok'],
                   graham: ['no', 'Graham ko steady purana profit aur book value chahiye. New-age companies ki value future growth pe hai, isliye Graham galat jawab deta hai.'], ddm: ['no', 'New-age companies dividend nahi ya bahut kam deti hain. Dividend tool fit nahi.'], ev: ['warn', 'New-age companies ka EBITDA chhota aur tezi se badalta hai. EV/EBITDA sirf rough check ke liye.'], nav: ['no', 'Yeh operating company hai, holding company nahi.'] },
+    quality:    { bank: ['no', 'Yeh bank ya NBFC nahi hai. Bank tool sirf lenders pe kaam karta hai.'], pe: ['ok'], dcf: ['ok'], reverse: ['ok'],
+                  graham: ['no', 'Graham zyada ROE wali quality companies ko hamesha mehenga batata hai, isliye yeh unki fair value nahi hai.'], ddm: ['ok'], ev: ['ok'], nav: ['no', 'Yeh operating company hai, holding company nahi.'] },
+    orderbook:  { bank: ['no', 'Yeh bank ya NBFC nahi hai. Bank tool sirf lenders pe kaam karta hai.'], pe: ['warn', 'Purani kamai pe PE order book ko nahi dekhta. Order book tool ko main method rakho.'], dcf: ['ok'], reverse: ['ok'], ob: ['ok'],
+                  graham: ['no', 'Graham sirf purani kamai aur book value dekhta hai, isliye order book ko poori tarah chhod deta hai.'], ddm: ['warn', 'Order-book companies ka dividend kaam ke hisaab se upar-neeche hota hai. Dividend tool sirf rough check ke liye.'], ev: ['warn', 'Order-book companies ka aaj ka EBITDA ulta-seedha hota hai aur order book nahi dikhata. EV/EBITDA sirf rough check ke liye.'], nav: ['no', 'Yeh operating company hai, holding company nahi.'] },
     normal:     { bank: ['no', 'Yeh bank ya NBFC nahi hai. Bank tool sirf lenders pe kaam karta hai.'], pe: ['ok'], dcf: ['ok'], reverse: ['ok'],
                   graham: ['warn', 'Graham kam assets aur zyada ROE wali companies (FMCG, IT) ko mehenga dikhata hai. Ise savdhaan floor ki tarah use karo, main value ki tarah nahi.'], ddm: ['ok'], ev: ['ok'], nav: ['no', 'Yeh operating company hai, holding company nahi. NAV tool un companies ke liye hai jinke paas zyadatar doosri companies ke stakes hain.'] }
   };
   function toolFit(type, tool) {
-    var t = FIT[type] || FIT.normal, f = t[tool] || ['ok'];
+    var t = FIT[type] || FIT.normal, f = t[tool] || (tool === 'ob' ? ['no', 'Order book tool sirf un companies ke liye hai jinki sales bade order book se aati hai, jaise defence aur EPC companies.'] : ['ok']);
     return { status: f[0], why: f[1] || '' };
   }
 
   // Stock-type selector
   function chooseMethod(a) {
-    if (a.type === 'insurer') return { main: ['ev_ins'], check: ['pe'], avoid: 'DCF, Reverse DCF aur Bank tool. Life insurers ki value Embedded Value se nikalti hai.' };
-    if (a.type === 'realestate') return { main: ['nav'], check: ['pe'], avoid: 'Sirf DCF aur PE. Developer ka profit ulta-seedha hota hai aur value zameen aur projects mein hai.' };
-    if (a.type === 'newage') return { main: ['reverse', 'dcf'], check: ['pe'], avoid: 'Graham aur dividend models. New-age companies ki value future growth pe hai, purane profit ya dividend pe nahi.' };
-    if (a.type === 'bank') return { main: ['bank'], check: ['pe'], avoid: 'Free cash flow wala DCF aur EV/EBITDA. Bank ke liye udhaar ka paisa kachcha maal hai, isliye yeh galat jawab dete hain.' };
-    if (a.type === 'holding') return { main: ['nav'], check: ['pe'], avoid: 'Company ke apne numbers pe PE aur DCF. Value uski companies mein hai.' };
-    if (a.profit === 'no') return { main: ['reverse'], check: ['ps'], avoid: 'PE, Graham aur dividend models. Abhi value nikalne ke liye profit hi nahi hai.' };
-    if (a.type === 'cyclical') return { main: ['ev', 'pe'], check: ['reverse'], avoid: 'Ek peak ya bure saal pe PE. Poori cycle ki average kamai lo.' };
-    if (a.dividend === 'high') return { main: ['ddm', 'pe'], check: ['dcf'], avoid: 'High-growth DCF aur PEG. Yeh companies tez badhne ke bajaye profit baant deti hain.' };
-    if (a.growth === 'fast') return { main: ['reverse', 'dcf'], check: ['pe'], avoid: 'Graham Number aur dividend models. Yeh har tez badhne wali company ko mehenga dikhate hain.' };
-    return { main: ['dcf', 'pe'], check: ['reverse'], avoid: 'FMCG aur IT jaisi kam assets wali companies pe Graham Number aur price-to-book.' };
+    var R = function (main, check, avoid, w) { return { main: main, check: check, avoid: avoid, w: w || {} }; };
+    if (a.type === 'insurer') return R(['ev_ins'], ['pe'], 'DCF, Reverse DCF aur Bank tool. Life insurers ki value Embedded Value se nikalti hai.');
+    if (a.type === 'realestate') return R(['nav'], ['pe'], 'Sirf DCF aur PE. Developer ka profit ulta-seedha hota hai aur value zameen aur projects mein hai.');
+    if (a.type === 'newage') return R(['reverse', 'dcf'], ['pe'], 'Graham aur dividend models. New-age companies ki value future growth pe hai, purane profit ya dividend pe nahi.');
+    if (a.type === 'bank') return R(['bank'], ['pe'], 'Free cash flow wala DCF aur EV/EBITDA. Bank ke liye udhaar ka paisa kachcha maal hai, isliye yeh galat jawab dete hain.');
+    if (a.type === 'holding') return R(['nav'], ['pe'], 'Company ke apne numbers pe PE aur DCF. Value uski companies mein hai.');
+    if (a.type === 'orderbook') return R(['ob', 'dcf'], ['pe', 'reverse'], 'Graham aur purani kamai pe PE. Value order book se aati hai, jo purane numbers nahi dikhate.', { ob: 0.6, dcf: 0.4 });
+    if (a.type === 'quality') return R(['dcf', 'pe'], ['reverse'], 'Graham Number aur price-to-book. Yeh zyada ROE wali quality companies ko hamesha mehenga batate hain.', { dcf: 0.6, pe: 0.4 });
+    if (a.profit === 'no') return R(['reverse'], ['ps'], 'PE, Graham aur dividend models. Abhi value nikalne ke liye profit hi nahi hai.');
+    if (a.type === 'cyclical') return R(['ev', 'pe'], ['reverse'], 'Ek peak ya bure saal pe PE. Poori cycle ki average kamai lo.');
+    if (a.dividend === 'high') return R(['ddm', 'pe'], ['dcf'], 'High-growth DCF aur PEG. Yeh companies tez badhne ke bajaye profit baant deti hain.');
+    if (a.growth === 'fast') return R(['reverse', 'dcf'], ['pe'], 'Graham Number aur dividend models. Yeh har tez badhne wali company ko mehenga dikhate hain.');
+    return R(['dcf', 'pe'], ['reverse'], 'FMCG aur IT jaisi kam assets wali companies pe Graham Number aur price-to-book.');
   }
 
-  root.SW = { peValue: peValue, dcfValue: dcfValue, dcfCore: dcfCore, reverseDcf: reverseDcf, bankValue: bankValue, buyZone: buyZone, chooseMethod: chooseMethod, toolFit: toolFit, grahamValue: grahamValue, ddmValue: ddmValue, ddmCore: ddmCore, evValue: evValue, navValue: navValue };
+  root.SW = { defaults: defaults, obValue: obValue, combine: combine, growthPath: growthPath, bankCore: bankCore, peValue: peValue, dcfValue: dcfValue, dcfCore: dcfCore, reverseDcf: reverseDcf, bankValue: bankValue, buyZone: buyZone, chooseMethod: chooseMethod, toolFit: toolFit, grahamValue: grahamValue, ddmValue: ddmValue, ddmCore: ddmCore, evValue: evValue, navValue: navValue };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
-// NSE stock list: [symbol, name, type, label]. Types: bank, insurer, holding, realestate, cyclical, newage, normal.
+// NSE stock list: [symbol, name, type, label, order book in Rs crore (Screener Key Insights, Nov 2026)]. Types: bank, insurer, holding, realestate, cyclical, newage, quality, orderbook, normal.
 // Covers large NSE companies (about Nifty 100 + popular names). List checked: November 2026.
 (function (root) {
   root.SW_STOCKS = [
@@ -1057,15 +1206,15 @@ Range      = discount ±10%</div></section>
     ['PERSISTENT','Persistent Systems','normal','IT services'],
     ['COFORGE','Coforge','normal','IT services'],
     ['MPHASIS','Mphasis','normal','IT services'],
-    ['HINDUNILVR','Hindustan Unilever','normal','FMCG'],
+    ['HINDUNILVR','Hindustan Unilever','quality','FMCG'],
     ['ITC','ITC','normal','FMCG'],
-    ['NESTLEIND','Nestle India','normal','FMCG'],
-    ['BRITANNIA','Britannia Industries','normal','FMCG'],
+    ['NESTLEIND','Nestle India','quality','FMCG'],
+    ['BRITANNIA','Britannia Industries','quality','FMCG'],
     ['TATACONSUM','Tata Consumer Products','normal','FMCG'],
-    ['DABUR','Dabur India','normal','FMCG'],
-    ['MARICO','Marico','normal','FMCG'],
-    ['GODREJCP','Godrej Consumer Products','normal','FMCG'],
-    ['COLPAL','Colgate-Palmolive (India)','normal','FMCG'],
+    ['DABUR','Dabur India','quality','FMCG'],
+    ['MARICO','Marico','quality','FMCG'],
+    ['GODREJCP','Godrej Consumer Products','quality','FMCG'],
+    ['COLPAL','Colgate-Palmolive (India)','quality','FMCG'],
     ['VBL','Varun Beverages','normal','Beverages'],
     ['UNITDSPR','United Spirits','normal','Beverages'],
     ['SUNPHARMA','Sun Pharmaceutical','normal','Pharma'],
@@ -1117,26 +1266,26 @@ Range      = discount ±10%</div></section>
     ['ADANIGREEN','Adani Green Energy','normal','Renewable power'],
     ['NHPC','NHPC','normal','Hydro power'],
     ['JSWENERGY','JSW Energy','normal','Power'],
-    ['LT','Larsen & Toubro','normal','Capital goods'],
-    ['BEL','Bharat Electronics','normal','Defence'],
-    ['HAL','Hindustan Aeronautics','normal','Defence'],
-    ['BDL','Bharat Dynamics','normal','Defence'],
-    ['MAZDOCK','Mazagon Dock Shipbuilders','normal','Defence'],
-    ['COCHINSHIP','Cochin Shipyard','normal','Defence'],
+    ['LT','Larsen & Toubro','orderbook','Capital goods'],
+    ['BEL','Bharat Electronics','orderbook','Defence',73882],
+    ['HAL','Hindustan Aeronautics','orderbook','Defence',254538],
+    ['BDL','Bharat Dynamics','orderbook','Defence',26176],
+    ['MAZDOCK','Mazagon Dock Shipbuilders','orderbook','Defence',20535],
+    ['COCHINSHIP','Cochin Shipyard','orderbook','Defence'],
     ['SIEMENS','Siemens','normal','Capital goods'],
     ['ABB','ABB India','normal','Capital goods'],
-    ['BHEL','Bharat Heavy Electricals','normal','Capital goods'],
+    ['BHEL','Bharat Heavy Electricals','orderbook','Capital goods'],
     ['CGPOWER','CG Power and Industrial Solutions','normal','Capital goods'],
     ['CUMMINSIND','Cummins India','normal','Capital goods'],
     ['POLYCAB','Polycab India','normal','Cables'],
-    ['HAVELLS','Havells India','normal','Consumer electricals'],
+    ['HAVELLS','Havells India','quality','Consumer electricals'],
     ['DIXON','Dixon Technologies','normal','Electronics'],
-    ['TITAN','Titan Company','normal','Jewellery & watches'],
-    ['ASIANPAINT','Asian Paints','normal','Paints'],
-    ['PIDILITIND','Pidilite Industries','normal','Adhesives'],
+    ['TITAN','Titan Company','quality','Jewellery & watches'],
+    ['ASIANPAINT','Asian Paints','quality','Paints'],
+    ['PIDILITIND','Pidilite Industries','quality','Adhesives'],
     ['DMART','Avenue Supermarts (DMart)','normal','Retail'],
     ['TRENT','Trent','normal','Retail'],
-    ['PAGEIND','Page Industries','normal','Apparel'],
+    ['PAGEIND','Page Industries','quality','Apparel'],
     ['BHARTIARTL','Bharti Airtel','normal','Telecom'],
     ['INDUSTOWER','Indus Towers','normal','Telecom towers'],
     ['IRCTC','IRCTC','normal','Travel'],
@@ -1260,43 +1409,95 @@ Range      = discount ±10%</div></section>
     }
     if (roes.length) { d.roe = avg(roes); d.roeLast = roes[roes.length - 1]; d.roeYears = roes.length; }
 
-    // Net debt (borrowings minus cash). For banks this is not meaningful.
-    var bl = lastN(borrow, 1)[0], cl = lastN(cash, 1)[0];
-    var invs = series(raw.bs, ['investments']), il = lastN(invs, 1)[0];
-    if (isNum(bl) || isNum(cl)) d.netDebt = (bl || 0) - (cl || 0) - (isNum(il) && il > 0 ? il : 0);
-    var np3 = lastN(np, 3), np5b = lastN(np, 5);
-    if (np3.length) d.np3 = avg(np3);
-    if (np5b.length) d.np5 = avg(np5b);
+    var TAX = 0.252;
+    var sales = series(raw.pl, ['sales']), pbt = series(raw.pl, ['profit before tax']);
+    var intr = series(raw.pl, ['interest']), oi = series(raw.pl, ['other income']);
+    var invs = series(raw.bs, ['investments']);
+    var at = function (arr, y) { return arr && isNum(arr[y]) ? arr[y] : 0; };
 
-    // Free cash flow = cash from operations − capex,
-    // capex ≈ change in (net block + CWIP) + depreciation
+    // Net debt = borrowings - cash & bank. Investments are NOT counted as cash
+    // (they can be stakes in other companies); the user can subtract liquid funds.
+    var bl = lastN(borrow, 1)[0], cl = lastN(cash, 1)[0];
+    d.borrowings = isNum(bl) ? bl : 0; d.cash = isNum(cl) ? cl : 0;
+    d.netDebt = d.borrowings - d.cash;
+    var il = lastN(invs, 1)[0]; if (isNum(il) && il > 0) d.investments = il;
+
+    // Operating profit after tax (NOPAT) = (PBT + interest - other income) x (1 - 25.2%)
+    var nopatArr = pbt ? pbt.map(function (v, y) { return isNum(v) ? (v + at(intr, y) - at(oi, y)) * (1 - TAX) : null; }) : null;
+    var qPbt = lastN(series(raw.q, ['profit before tax']), 4), qInt = lastN(series(raw.q, ['interest']), 4), qOi = lastN(series(raw.q, ['other income']), 4);
+    var qSales = lastN(series(raw.q, ['sales']), 4), qDep = lastN(series(raw.q, ['depreciation']), 4);
+    var sum = function (a) { return a.reduce(function (s, x) { return s + x; }, 0); };
+    if (qPbt.length === 4) { d.nopatTTM = (sum(qPbt) + (qInt.length === 4 ? sum(qInt) : 0) - (qOi.length === 4 ? sum(qOi) : 0)) * (1 - TAX); }
+    var nl = lastN(nopatArr, 1)[0];
+    d.nopat = d.nopatTTM != null ? d.nopatTTM : nl;
+    var n5 = lastN(nopatArr, 5); if (n5.length) d.nopat5 = avg(n5);
+    d.salesTTM = qSales.length === 4 ? sum(qSales) : lastN(sales, 1)[0];
+    d.depIntTTM = qDep.length === 4 ? sum(qDep) + (qInt.length === 4 ? sum(qInt) : 0) : at(dep, lastIdx(dep)) + at(intr, lastIdx(intr));
+
+    // Return on invested capital: NOPAT / (equity + borrowings - cash - investments)
+    var icArr = eqArr.map(function (e, y) { return isNum(e) ? e + at(borrow, y) - at(cash, y) - Math.max(0, at(invs, y)) : null; });
+    var roics = [];
+    if (nopatArr) for (var y0 = nopatArr.length - 1; y0 > 0 && roics.length < 5; y0--) {
+      if (isNum(nopatArr[y0]) && isNum(icArr[y0]) && isNum(icArr[y0 - 1])) {
+        var ic = (icArr[y0] + icArr[y0 - 1]) / 2;
+        roics.unshift(ic > 0 ? nopatArr[y0] / ic * 100 : 80);
+      }
+    }
+    if (roics.length) d.roic = Math.max(5, Math.min(median(roics), 80));
+
+    // Free cash flow (shown only as a check): cash from operations - capex
     var fcfs = [];
     if (cfo && netBlock && dep) {
-      var last = lastIdx(cfo);
-      for (var j = last; j > 0 && fcfs.length < 5; j--) {
-        var fa = (netBlock[j] || 0) + (cwip && isNum(cwip[j]) ? cwip[j] : 0);
-        var fb = (netBlock[j - 1] || 0) + (cwip && isNum(cwip[j - 1]) ? cwip[j - 1] : 0);
+      for (var j = lastIdx(cfo); j > 0 && fcfs.length < 5; j--) {
         if (isNum(cfo[j]) && isNum(netBlock[j]) && isNum(netBlock[j - 1]) && isNum(dep[j])) {
-          var capex = Math.max(0, fa - fb + dep[j]);
+          var capex = Math.max(0, (netBlock[j] + at(cwip, j)) - (netBlock[j - 1] + at(cwip, j - 1)) + dep[j]);
           fcfs.unshift(cfo[j] - capex);
         }
       }
     }
-    if (fcfs.length) { d.fcf3 = avg(fcfs.slice(-3)); d.fcf5 = avg(fcfs); d.fcfLast = fcfs[fcfs.length - 1]; }
+    if (fcfs.length) { d.fcf3 = avg(fcfs.slice(-3)); d.fcf5 = avg(fcfs); }
 
-    // Median PE from year-end prices
-    if (price && np) {
-      var pes = [];
-      for (var y = 0; y < price.length; y++) {
-        if (isNum(price[y]) && isNum(epsArr[y]) && epsArr[y] > 0) pes.push(price[y] / epsArr[y]);
-      }
-      pes = pes.slice(-10);
-      if (pes.length >= 3) { d.medianPE = median(pes); d.peYears = pes.length; }
+    // Payout and ROE (3-yr) for bank and dividend tools
+    var div = series(raw.pl, ['dividend amount']);
+    var pays = [];
+    if (div && np) for (var y1 = lastIdx(np); y1 >= 0 && pays.length < 5; y1--) if (isNum(div[y1]) && isNum(np[y1]) && np[y1] > 0) pays.unshift(Math.min(div[y1] / np[y1] * 100, 100));
+    if (pays.length) d.payout = avg(pays);
+    if (roes.length) d.roe3 = avg(roes.slice(-3));
+
+    // Growth: median of several measures (one start or end year can no longer distort it)
+    var cagr = function (arr, yrs) { var v = lastN(arr, yrs + 1); return v.length === yrs + 1 && v[0] > 0 && v[yrs] > 0 ? (Math.pow(v[yrs] / v[0], 1 / yrs) - 1) * 100 : null; };
+    var gs = [cagr(sales, 5), cagr(epsArr, 5), cagr(epsArr, 10)];
+    if (d.roe3 != null && d.payout != null) gs.push(d.roe3 * (1 - d.payout / 100));
+    gs = gs.filter(function (x) { return x != null && isFinite(x); });
+    if (gs.length) d.growthMix = median(gs);
+    d.growthParts = gs;
+
+    // Year-end PE history: drop odd years (EPS fell 30%+, or PE far from the median)
+    var pes = [], dropped = 0;
+    if (price && epsArr) for (var y = 0; y < price.length; y++) {
+      if (!isNum(price[y]) || !isNum(epsArr[y]) || !(epsArr[y] > 0)) continue;
+      if (y > 0 && isNum(epsArr[y - 1]) && epsArr[y - 1] > 0 && epsArr[y] / epsArr[y - 1] < 0.7) { dropped++; continue; }
+      pes.push(price[y] / epsArr[y]);
     }
+    pes = pes.slice(-10);
+    if (pes.length >= 3) {
+      var m0 = median(pes), clean = pes.filter(function (x) { return x <= 3 * m0 && x >= m0 / 3; });
+      dropped += pes.length - clean.length;
+      var m10 = median(clean), m5 = median(clean.slice(-5));
+      d.medianPE10 = m10; d.medianPE5 = m5; d.medianPE = Math.min(m10, m5); d.peYears = clean.length;
+    }
+    if (dropped) notes.push('PE history se kuch saal hataye gaye kyunki profit bahut gira ya PE ajeeb tha (' + dropped + ').');
     if (!d.price && price) d.price = lastN(price, 1)[0];
 
-    // Dividends: latest DPS, 5-yr average DPS, average yield at year-end prices
-    var div = series(raw.pl, ['dividend amount']);
+    // Data checks
+    if (d.price && d.mcap && d.shares) {
+      var impl = d.mcap / d.price;
+      if (Math.abs(impl / d.shares - 1) > 0.05) notes.push('File ka share count market cap ÷ price se match nahi karta. Shayad bonus ya split adjust nahi hua. Shares ki sankhya check karo.');
+    }
+    var lp = lastN(price, 1)[0];
+    if (d.price && lp && (lp / d.price > 2.5 || lp / d.price < 0.4)) notes.push('File mein saal ke end ka aakhri price aaj ke price se bahut alag hai. Shayad price bonus ya split ke liye adjust nahi hue, isliye median PE galat ho sakta hai.');
+
+    // Dividends
     if (div) {
       var dpsArr = div.map(function (v, y) { return isNum(v) ? v / sharesAt(y) : null; });
       var dl = lastN(dpsArr, 1)[0]; if (isNum(dl) && dl > 0) d.dps = dl;
@@ -1306,81 +1507,89 @@ Range      = discount ±10%</div></section>
         for (var q = 0; q < dpsArr.length; q++) if (isNum(dpsArr[q]) && dpsArr[q] > 0 && isNum(price[q]) && price[q] > 0) ys.push(dpsArr[q] / price[q] * 100);
         ys = ys.slice(-5); if (ys.length) d.avgYield = avg(ys);
       }
-      var dg = lastN(dpsArr, 6);
-      if (dg.length >= 4 && dg[0] > 0 && dg[dg.length - 1] > 0) d.divGrowth = (Math.pow(dg[dg.length - 1] / dg[0], 1 / (dg.length - 1)) - 1) * 100;
     }
 
-    // EBITDA = profit before tax + interest + depreciation - other income
-    var sales = series(raw.pl, ['sales']), pbt = series(raw.pl, ['profit before tax']);
-    var intr = series(raw.pl, ['interest']), oi = series(raw.pl, ['other income']);
+    // EBITDA = PBT + interest + depreciation - other income; margins and median EV/EBITDA
     if (sales && pbt) {
-      var margins = [];
+      var margins = [], evs = [];
       for (var e = 0; e < sales.length; e++) {
         if (!isNum(sales[e]) || !(sales[e] > 0) || !isNum(pbt[e])) continue;
-        var eb = pbt[e] + (intr && isNum(intr[e]) ? intr[e] : 0) + (dep && isNum(dep[e]) ? dep[e] : 0) - (oi && isNum(oi[e]) ? oi[e] : 0);
+        var eb = pbt[e] + at(intr, e) + at(dep, e) - at(oi, e);
         margins.push(eb / sales[e] * 100);
+        if (price && isNum(price[e]) && eb > 0) evs.push((price[e] * sharesAt(e) + at(borrow, e) - at(cash, e)) / eb);
       }
-      if (margins.length) { d.marginLast = margins[margins.length - 1]; d.margin5 = avg(margins.slice(-5)); d.margin10 = avg(margins.slice(-10)); }
+      if (margins.length) { d.marginLast = margins[margins.length - 1]; d.marginMed5 = median(margins.slice(-5)); d.marginMed10 = median(margins.slice(-10)); }
       d.sales = lastN(sales, 1)[0];
-      // Median EV/EBITDA from year-end prices
-      if (price) {
-        var evs = [];
-        for (var y2 = 0; y2 < sales.length; y2++) {
-          if (!isNum(price[y2]) || !isNum(pbt[y2]) || !isNum(sales[y2])) continue;
-          var eb2 = pbt[y2] + (intr && isNum(intr[y2]) ? intr[y2] : 0) + (dep && isNum(dep[y2]) ? dep[y2] : 0) - (oi && isNum(oi[y2]) ? oi[y2] : 0);
-          if (!(eb2 > 0)) continue;
-          var nd2 = (borrow && isNum(borrow[y2]) ? borrow[y2] : 0) - (cash && isNum(cash[y2]) ? cash[y2] : 0) - (invs && isNum(invs[y2]) && invs[y2] > 0 ? invs[y2] : 0);
-          evs.push((price[y2] * sharesAt(y2) + nd2) / eb2);
-        }
-        evs = evs.slice(-10);
-        if (evs.length >= 3) d.medianEv = median(evs);
-      }
+      var s5 = lastN(sales, 5); if (s5.length) d.sales5avg = avg(s5);
+      evs = evs.slice(-10);
+      if (evs.length >= 3) { var em = median(evs); evs = evs.filter(function (x) { return x <= 3 * em && x >= em / 3; }); d.medianEv = median(evs); }
     }
     return { data: d, notes: notes, ok: true };
   }
 
   // Turn derived numbers into calculator inputs for a stock type.
-  function toInputs(d, type) {
-    var cyc = type === 'cyclical';
-    var fcf = cyc ? d.fcf5 : d.fcf3;
-    var npAvg = cyc ? d.np5 : d.np3;
-    d.fcfSwapped = false;
-    if (npAvg > 0 && (fcf == null || fcf < 0.5 * npAvg)) { fcf = npAvg; d.fcfSwapped = true; }
-    var eps = cyc ? d.eps5avg : d.eps;
-    var g = d.growth != null ? Math.max(0, Math.min(d.growth, 15)) : null;
+  function toInputs(d, type, def) {
+    def = def || { ke: 12, years: 10, ronic: 15, gcap: 15 };
+    var cyc = type === 'cyclical', ob = type === 'orderbook';
     var r1 = function (x) { return Math.round(x * 10) / 10; };
     var r0 = function (x) { return Math.round(x); };
     var i = {};
+    var eps = cyc ? d.eps5avg : d.eps;
+    var g = d.growthMix != null ? Math.max(0, Math.min(d.growthMix, def.gcap || 15)) : null;
+    // PE
     if (eps != null) i['pe-eps'] = r1(eps);
     if (d.medianPE != null) i['pe-fpe'] = r1(d.medianPE);
-    if (d.growth != null) i['pe-g'] = r1(d.growth);
-    if (d.price) { i['pe-price'] = r1(d.price); i['dcf-price'] = r1(d.price); i['bk-price'] = r1(d.price); }
-    if (fcf != null) { i['dcf-fcf'] = r0(fcf); i['rv-fcf'] = r0(fcf); }
-    if (d.netDebt != null && type !== 'bank') { i['dcf-nd'] = r0(d.netDebt); i['rv-nd'] = r0(d.netDebt); }
-    if (d.shares) i['dcf-sh'] = Math.round(d.shares * 100) / 100;
-    if (g != null) { i['dcf-g1'] = r1(g); i['dcf-g2'] = r1(Math.max((g + 5) / 2, Math.min(g, 5))); }
+    if (d.growthMix != null) i['pe-g'] = r1(d.growthMix);
+    // DCF + Reverse DCF on operating profit
+    var nopat = cyc ? d.nopat5 : d.nopat;
+    var gOverride = null;
+    if (ob && d.salesTTM > 0 && d.marginMed5 > 0) {
+      // order-book firms: normal margin on today's sales, growth from the order book
+      var norm = (d.salesTTM * d.marginMed5 / 100 - (d.depIntTTM || 0)) * (1 - 0.252);
+      if (norm > 0) { nopat = norm; d.nopatNorm = norm; }
+      if (def.ob > 0) {
+        var yrs = Math.max(1, Math.min(def.ob / d.salesTTM, 4));
+        gOverride = Math.max(0, Math.min(Math.sqrt(def.ob / yrs / d.salesTTM) - 1, 0.3)) * 100;
+      }
+    }
+    if (nopat != null) { i['dcf-nopat'] = r0(nopat); i['rv-nopat'] = r0(nopat); }
+    if (d.roic != null) { i['dcf-roic'] = r1(d.roic); i['rv-roic'] = r1(d.roic); }
+    if (gOverride != null) g = Math.min(gOverride, def.gcap || 20);
+    if (g != null) i['dcf-g1'] = r1(g);
+    // order-book firms: cash is mostly customer advances, so it is not counted as surplus
+    var nd = ob ? d.borrowings : d.netDebt;
+    if (nd != null && type !== 'bank') { i['dcf-nd'] = r0(nd); i['rv-nd'] = r0(nd); i['ev-nd'] = r0(nd); }
+    if (d.shares) { ['dcf-sh', 'ev-sh', 'nav-sh', 'ob-sh'].forEach(function (k) { i[k] = Math.round(d.shares * 100) / 100; }); }
     if (d.mcap) i['rv-mcap'] = r0(d.mcap);
-    if (d.growth != null) i['rv-hist'] = r1(d.growth);
+    if (d.growthMix != null) i['rv-hist'] = r1(d.growthMix);
+    if (d.fcf3 != null) i['dcf-fcfcheck'] = r0(cyc ? d.fcf5 : d.fcf3);
+    // Bank
     if (d.bvps != null) i['bk-bv'] = r1(d.bvps);
-    if (d.roe != null) i['bk-roe'] = r1(d.roe);
+    var roe = d.roe3 != null ? d.roe3 : d.roe;
+    if (roe != null) i['bk-roe'] = r1(roe);
+    if (d.payout != null) i['bk-pay'] = r1(d.payout);
     // Graham
     if (eps != null) i['gr-eps'] = r1(eps);
     if (d.bvps != null) i['gr-bv'] = r1(d.bvps);
-    if (g != null) i['gr-g'] = r1(g);
-    // Dividend
+    if (g != null) i['gr-g'] = r1(Math.min(g, 15));
+    // Dividend: growth = ROE x (1 - payout), capped at 15
     var dps = cyc ? d.dps5avg : d.dps;
     if (dps != null) i['dd-dps'] = Math.round(dps * 100) / 100;
     if (d.avgYield != null) i['dd-yield'] = r1(d.avgYield);
-    if (d.divGrowth != null) i['dd-g1'] = r1(Math.max(0, Math.min(d.divGrowth, 15)));
-    // EV/EBITDA
-    if (d.sales != null) i['ev-sales'] = r0(d.sales);
-    var mg = cyc ? (d.margin10 != null ? d.margin10 : d.margin5) : d.margin5;
+    if (roe != null && d.payout != null) i['dd-g1'] = r1(Math.max(0, Math.min(roe * (1 - d.payout / 100), 15)));
+    // EV/EBITDA: cyclicals use 5-yr average sales and 10-yr median margin
+    var evSales = cyc ? d.sales5avg : d.sales;
+    if (evSales != null) i['ev-sales'] = r0(evSales);
+    var mg = cyc ? (d.marginMed10 != null ? d.marginMed10 : d.marginMed5) : d.marginMed5;
     if (mg != null) i['ev-margin'] = r1(mg);
     if (d.marginLast != null) i['ev-latest'] = r1(d.marginLast);
     if (d.medianEv != null && d.medianEv > 0) i['ev-mult'] = r1(Math.min(d.medianEv, 80));
-    if (d.netDebt != null && type !== 'bank') i['ev-nd'] = r0(d.netDebt);
-    if (d.shares) { i['ev-sh'] = Math.round(d.shares * 100) / 100; i['nav-sh'] = Math.round(d.shares * 100) / 100; }
-    if (d.price) { ['gr-price', 'dd-price', 'ev-price', 'nav-price'].forEach(function (k) { i[k] = r1(d.price); }); }
+    // Order book
+    if (d.salesTTM != null) i['ob-rev'] = r0(d.salesTTM);
+    if (d.marginMed5 != null) i['ob-margin'] = r1(d.marginMed5);
+    if (d.depIntTTM != null) i['ob-depint'] = r0(d.depIntTTM);
+    if (d.medianPE5 != null) i['ob-fpe'] = r1(Math.min(d.medianPE5, 45));
+    if (d.price) { ['pe-price', 'dcf-price', 'bk-price', 'gr-price', 'dd-price', 'ev-price', 'nav-price', 'ob-price'].forEach(function (k) { i[k] = r1(d.price); }); }
     return i;
   }
 
@@ -1447,15 +1656,17 @@ Range      = discount ±10%</div></section>
       return h + msgs(r);
     },
     dcf: function(){
-      var price = num('dcf-price'), mos = num('dcf-mos');
-      var r = last.dcf = SW.dcfValue({ fcf: num('dcf-fcf'), g1: num('dcf-g1'), g2: num('dcf-g2'), r: num('dcf-r'), tg: num('dcf-tg'), netDebt: num('dcf-nd'), shares: num('dcf-sh') });
+      var price = num('dcf-price'), mos = num('dcf-mos'), fc = $('dcf-fcfcheck').value;
+      var yrs = Math.max(6, Math.min(Math.round(num('dcf-years')) || 10, 20));
+      var r = last.dcf = SW.dcfValue({ nopat: num('dcf-nopat'), roic: num('dcf-roic'), g1: num('dcf-g1'), years: yrs, r: num('dcf-r'), tg: num('dcf-tg'), ronic: num('dcf-ronic') || 15, netDebt: num('dcf-nd'), shares: num('dcf-sh'), fcfCheck: fc === '' ? null : num('dcf-fcfcheck') });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos), d = r.detail;
       var h = head('Fair value (DCF)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
       h += '<dl class="kv"><dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd>' +
-        '<dt>Saal 1–10 ki value</dt><dd>' + inr(d.pvCF) + ' cr</dd>' +
-        '<dt>Saal 10 ke baad ki value</dt><dd>' + inr(d.pvTV) + ' cr</dd>' +
-        '<dt>Saal 10 ke baad ka hissa</dt><dd>' + pct(d.pvTV / d.ev * 100) + '</dd>' +
+        '<dt>Saal 1 ka free cash</dt><dd>' + inr(d.rows[0].fcf) + ' cr</dd>' +
+        '<dt>Pehle ' + yrs + ' saal ki value</dt><dd>' + inr(d.pvCF) + ' cr</dd>' +
+        '<dt>Uske baad ki value</dt><dd>' + inr(d.pvTV) + ' cr</dd>' +
+        '<dt>Uske baad ka hissa</dt><dd>' + pct(d.pvTV / d.ev * 100) + '</dd>' +
         '<dt>Equity value</dt><dd>' + inr(d.equity) + ' cr</dd></dl>';
       h += '<div><div class="rlabel" style="margin-bottom:6px">Sensitivity: value per share</div><div class="tbl-wrap"><table class="sens"><thead><tr><th>Discount ↓ / Terminal →</th>';
       r.tgCols.forEach(function(t){ h += '<th>' + pct(t) + '</th>'; });
@@ -1470,29 +1681,41 @@ Range      = discount ±10%</div></section>
     },
     reverse: function(){
       var hist = num('rv-hist');
-      var r = last.reverse = SW.reverseDcf({ mcap: num('rv-mcap'), fcf: num('rv-fcf'), netDebt: num('rv-nd'), r: num('rv-r'), tg: num('rv-tg') });
+      var yrs = Math.max(6, Math.min(Math.round(num('dcf-years')) || 10, 20));
+      var r = last.reverse = SW.reverseDcf({ mcap: num('rv-mcap'), nopat: num('rv-nopat'), roic: num('rv-roic'), netDebt: num('rv-nd'), r: num('rv-r'), tg: num('dcf-tg') || 5, ronic: num('dcf-ronic') || 15, years: yrs });
       if (r.errors.length) return msgs(r);
-      if (r.impliedGrowth === null) return '<div class="msg warn">' + (r.note === 'below' ? 'Price itna kam hai ki cash flow 50% saalana gire tab bhi sahi lagega. Apne numbers check karo.' : 'Is price ke liye 150% saalana se zyada growth chahiye. Apne numbers check karo.') + '</div>';
+      if (r.impliedGrowth === null) return '<div class="msg warn">' + (r.note === 'below' ? 'Price itna kam hai ki profit 30% saalana gire tab bhi sahi lagega. Apne numbers check karo.' : 'Is price ke liye 120% saalana se zyada growth chahiye. Apne numbers check karo.') + '</div>';
       var g = r.impliedGrowth, verdict;
       if (hist > 0) {
         if (g < hist - 3) verdict = 'Market company ki purani growth se <b>dheemi growth</b> maan raha hai, purani thi ' + pct(hist) + '. Price shayad zyada nirasha wala hai.';
         else if (g <= hist + 3) verdict = 'Market growth company ki purani growth ke <b>aas-paas</b> maan raha hai, purani thi ' + pct(hist) + '. Price normal business maan ke chal raha hai.';
         else verdict = 'Market company ki ab tak ki growth se <b>tez growth</b> maan raha hai (' + pct(hist) + '). Price mein slowdown ki jagah kam hai.';
       }
-      var h = '<div><div class="rlabel">Price kitni growth maan raha hai</div><div class="big">' + pct(g) + '</div><p class="muted">saalana, agle 10 saal tak</p></div>';
+      var h = '<div><div class="rlabel">Price kitni growth maan raha hai</div><div class="big">' + pct(g) + '</div><p class="muted">saalana 5 saal tak, phir dheemi</p></div>';
       if (verdict) h += '<div class="position">' + verdict + '</div>';
-      h += '<dl class="kv"><dt>Market cap + net debt</dt><dd>' + inr(num('rv-mcap') + num('rv-nd')) + ' cr</dd><dt>Lagaya gaya discount rate</dt><dd>' + pct(num('rv-r')) + '</dd></dl>';
+      h += '<dl class="kv"><dt>Discount rate ' + pct(num('rv-r') - 1) + '</dt><dd>' + (r.atLowR != null ? pct(r.atLowR) : '–') + '</dd><dt>Discount rate ' + pct(num('rv-r') + 1) + '</dt><dd>' + (r.atHighR != null ? pct(r.atHighR) : '–') + '</dd><dt>Market cap + net debt</dt><dd>' + inr(num('rv-mcap') + num('rv-nd')) + ' cr</dd></dl>';
       return h + msgs(r);
     },
     bank: function(){
       var price = num('bk-price'), mos = num('bk-mos');
-      var r = last.bank = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), r: num('bk-r'), g: num('bk-g'), gnpa: num('bk-npa'), price: price });
+      var r = last.bank = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), payout: num('bk-pay'), r: num('bk-r'), g: num('bk-g'), subs: num('bk-subs'), years: 10, gnpa: num('bk-npa'), price: price });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos);
-      var h = head('Fair value (ROE se P/B)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
-      h += '<dl class="kv"><dt>Fair P/B</dt><dd>' + r.fairPB.toFixed(2) + '</dd>';
+      var h = head('Fair value (excess return)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
+      h += '<dl class="kv"><dt>Fair P/B (sirf bank)</dt><dd>' + r.fairPB.toFixed(2) + '</dd>';
       if (r.currentPB) h += '<dt>Aaj ka P/B</dt><dd>' + r.currentPB.toFixed(2) + '</dd>';
+      h += '<dt>Shuru mein book growth</dt><dd>' + pct(r.bookGrowth) + '</dd>';
+      if (num('bk-subs') > 0) h += '<dt>Subsidiaries jodi</dt><dd>' + inr(num('bk-subs')) + '</dd>';
       h += '<dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd></dl>';
+      return h + msgs(r);
+    },
+    ob: function(){
+      var price = num('ob-price'), mos = num('ob-mos');
+      var r = last.ob = SW.obValue({ rev: num('ob-rev'), ob: num('ob-ob'), years: num('ob-years'), margin: num('ob-margin'), depInt: num('ob-depint'), shares: num('ob-sh'), fairPE: num('ob-fpe'), haircut: num('ob-hc'), tax: 25.2 });
+      if (r.errors.length) return msgs(r);
+      var buy = SW.buyZone(r.base, mos);
+      var h = head('Fair value (order book)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
+      h += '<dl class="kv"><dt>Order book ÷ sales</dt><dd>' + r.coverage.toFixed(1) + ' saal</dd><dt>Lagayi gayi sales growth</dt><dd>' + pct(r.growth) + ' saalana</dd><dt>2 saal baad sales</dt><dd>' + inr(r.rev2) + ' cr</dd><dt>2 saal baad EPS</dt><dd>₹' + r.eps2.toFixed(1) + '</dd><dt>Margin-of-safety level</dt><dd>' + inr(buy) + '</dd></dl>';
       return h + msgs(r);
     }
   };
@@ -1546,13 +1769,17 @@ Range      = discount ±10%</div></section>
       var y = loaded.data.dps / loaded.data.price * 100;
       if (y < 1.5) return { status: 'no', why: 'Dividend yield sirf ' + pct(y) + ' hai. Yahan dividend return ka chhota hissa hai, isliye Dividend tool is stock ki value kam dikhayega.' };
     }
+    if (k === 'graham' && f.status !== 'no' && loaded && loaded.data && loaded.data.eps > 0 && loaded.data.price > 0 && loaded.data.bvps > 0) {
+      var pe = loaded.data.price / loaded.data.eps, pb = loaded.data.price / loaded.data.bvps;
+      if (pe >= 25 || pb >= 3) return { status: 'no', why: 'Graham saste, steady companies ka deep-value check hai (PE 25 se kam aur P/B 3 se kam). Is price pe yeh hamesha mehenga hi batayega, isliye nahi dikhaya.' };
+    }
     if (k === 'ddm' && f.status !== 'no' && loaded && loaded.data && !(loaded.data.dps > 0)) return { status: 'no', why: 'Yeh company dividend nahi deti, isliye Dividend tool lagu nahi hota.' };
     return f;
   };
 
-  var ALL = ['pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav'];
-  var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'graham', 'ddm', 'ev', 'nav'];
-  var priceIds = { pe: 'pe-price', dcf: 'dcf-price', bank: 'bk-price', graham: 'gr-price', ddm: 'dd-price', ev: 'ev-price', nav: 'nav-price' };
+  var ALL = ['pe', 'dcf', 'reverse', 'bank', 'ob', 'graham', 'ddm', 'ev', 'nav'];
+  var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'ob', 'graham', 'ddm', 'ev', 'nav'];
+  var priceIds = { pe: 'pe-price', dcf: 'dcf-price', bank: 'bk-price', graham: 'gr-price', ddm: 'dd-price', ev: 'ev-price', nav: 'nav-price', ob: 'ob-price' };
   function renderRange(){
     var box = $('range-out'); if (!box) return;
     var type = stock ? stock[2] : null;
@@ -1572,17 +1799,16 @@ Range      = discount ±10%</div></section>
     var x = function(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
     var use = rows.filter(function(o){ return o.r && o.fit !== 'no' && (!rec || o.main); });
     if (!use.length) use = rows.filter(function(o){ return o.r && o.fit !== 'no'; });
-    var bases = use.map(function(o){ return o.r.base; }).sort(function(a, b){ return a - b; });
-    var mid = bases.length % 2 ? bases[bases.length >> 1] : (bases[bases.length / 2 - 1] + bases[bases.length / 2]) / 2;
-    var cLo = Math.min.apply(null, use.map(function(o){ return o.r.low; })), cHi = Math.max.apply(null, use.map(function(o){ return o.r.high; }));
+    var cmb = SW.combine(use.map(function(o){ return { k: o.k, base: o.r.base, low: o.r.low, high: o.r.high }; }), rec ? rec.w : null);
     var h;
     var rv = last.reverse, rvFit = type ? SW.toolFit(type, 'reverse').status : 'ok', expect = '';
     if (rv && !rv.errors.length && rv.impliedGrowth != null && rvFit !== 'no') {
       var hist = num('rv-hist');
-      expect = '<div class="position"><b>Market ki ummeed:</b> aaj ka price maan raha hai ki business lagbhag <b>' + pct(rv.impliedGrowth) + ' saalana, 10 saal tak</b> badhega' + (hist > 0 ? ' (purani growth: ' + pct(hist) + ')' : '') + '. ' + (hist > 0 && rv.impliedGrowth > hist + 3 ? 'Price ke liye company ki ab tak se tez growth chahiye, isliye zyadatar methods ise mehenga dikhayenge.' : hist > 0 && rv.impliedGrowth < hist - 3 ? 'Price purani se dheemi growth maan raha hai.' : 'Price normal business maan raha hai.') + '</div>';
+      expect = '<div class="position"><b>Market ki ummeed:</b> aaj ka price maan raha hai ki business lagbhag <b>' + pct(rv.impliedGrowth) + ' saalana 5 saal tak</b> badhega, phir dheemi' + (hist > 0 ? ' (purani growth: ' + pct(hist) + ')' : '') + '. ' + (hist > 0 && rv.impliedGrowth > hist + 3 ? 'Price ke liye company ki ab tak se tez growth chahiye, isliye zyadatar methods ise mehenga dikhayenge.' : hist > 0 && rv.impliedGrowth < hist - 3 ? 'Price purani se dheemi growth maan raha hai.' : 'Price normal business maan raha hai.') + '</div>';
     }
     if (!stock) h = '<div class="msg warn">Upar search box mein apna stock chuno. Phir hum sirf fit hone wale methods ko jodenge aur baaki grey kar denge. Neeche har calculator apne example numbers dikha raha hai.</div>';
-    else h = (loaded ? '' : '<div class="msg warn">Yeh har calculator ke example numbers hain. Asli value dekhne ke liye ' + esc(stock[1]) + ' ki Screener Excel upload karo.</div>') + '<div class="rg-sum"><div><div class="rlabel">Combined fair value' + (stock ? ' · ' + esc(stock[1]) : '') + '</div><div class="big">' + inr(mid) + '</div><p class="muted">Range ' + inr(cLo) + ' – ' + inr(cHi) + ' · in se: ' + use.map(function(o){ return titles[o.k]; }).join(', ') + '</p></div>' +
+    else h = (loaded ? '' : '<div class="msg warn">Yeh har calculator ke example numbers hain. Asli value dekhne ke liye ' + esc(stock[1]) + ' ki Screener Excel upload karo.</div>') + '<div class="rg-sum">' + (cmb && cmb.agree ? '<div><div class="rlabel">Combined fair value' + (stock ? ' · ' + esc(stock[1]) : '') + '</div><div class="big">' + inr(cmb.base) + '</div><p class="muted">Range ' + inr(cmb.low) + ' – ' + inr(cmb.high) + ' · in se: ' + use.map(function(o){ return titles[o.k]; }).join(', ') + '</p></div>'
+      : '<div><div class="rlabel">Combined fair value' + (stock ? ' · ' + esc(stock[1]) : '') + '</div><div class="big" style="font-size:1.4rem">Methods ek-doosre se match nahi karte</div><p class="muted">' + use.map(function(o){ return titles[o.k] + ' ' + inr(o.r.base); }).join(' · ') + '. Inme 1.5 guna se zyada fark hai, isliye ek average number galat raasta dikhayega. Neeche market ki ummeed padho.</p></div>') +
       (price > 0 ? '<div><div class="rlabel">Aaj ka price</div><div class="big" style="font-size:1.5rem">' + inr(price) + '</div></div>' : '') + expect + '</div>';
     h += '<div class="rg">';
     rows.forEach(function(o){
@@ -1608,7 +1834,8 @@ Range      = discount ±10%</div></section>
     graham: ['Kamai aur book value se ek savdhaan floor price.', 'Bahut savdhaan. FMCG aur IT ko mehenga dikhata hai.'],
     ddm: ['Future ke dividends ki aaj ki value.', 'PSUs jaise zyada dividend dene walon ke liye best.'],
     ev: ['Cycle ki average kamai pe value, debt ghata ke.', 'Metals, cement, auto aur doosre cyclicals ke liye best.'],
-    nav: ['Company ke stakes ki value, holding-company discount ke baad.', 'Sirf holding companies ke liye. Har stake ki value aapko daalni hogi.']
+    nav: ['Company ke stakes ki value, holding-company discount ke baad.', 'Sirf holding companies ke liye. Har stake ki value aapko daalni hogi.'],
+    ob: ['Pehle se mile orders se 2 saal aage ki kamai × fair PE.', 'Defence aur EPC companies ke liye best. Order book aapko daalna hoga.']
   };
   function renderReport(){
     var box = $('report-out'); if (!box) return;
@@ -1654,7 +1881,7 @@ Range      = discount ±10%</div></section>
     });
     if (cards.main.length) h += '<div class="rp-group"><h2>Is stock ke main methods</h2>' + cards.main.join('') + '</div>';
     if (cards.other.length) h += '<div class="rp-group"><h2>' + (type ? 'Cross-checks' : 'Saare methods') + '</h2>' + cards.other.join('') + '</div>';
-    if (offNames.length) h += '<p class="muted" style="font-size:.86rem">Yeh nahi dikhaye, kyunki is type ki company pe galat jawab dete hain: ' + offNames.join(', ') + '.</p>';
+    if (offNames.length) h += '<p class="muted" style="font-size:.86rem">Yeh nahi dikhaye, kyunki is company pe fit nahi hote: ' + offNames.join(', ') + '.</p>';
     box.innerHTML = h;
   }
 
@@ -1668,9 +1895,10 @@ Range      = discount ±10%</div></section>
     nav: ['NAV / Holding Company', 'Uske stakes ki value.'],
     graham: ['Graham Calculator', 'Savdhaan safety floor.'],
     ps: ['Price / Sales', 'Baad mein aayega.'],
-    ev_ins: ['Embedded Value (insurers)', 'Baad mein aayega.']
+    ev_ins: ['Embedded Value (insurers)', 'Baad mein aayega.'],
+    ob: ['Order Book Value', 'Order book se 2 saal aage ki kamai.']
   };
-  var ready = { pe: 1, dcf: 1, reverse: 1, bank: 1, graham: 1, ddm: 1, ev: 1, nav: 1 };
+  var ready = { pe: 1, dcf: 1, reverse: 1, bank: 1, graham: 1, ddm: 1, ev: 1, nav: 1, ob: 1 };
   function card(k){
     var n = names[k];
     return ready[k]
@@ -1685,7 +1913,7 @@ Range      = discount ±10%</div></section>
       '<div class="msg warn"><b>Inse bacho:</b> ' + esc(r.avoid) + '</div>';
   }
 
-  var titles = { pe: 'PE + PEG', dcf: 'DCF', reverse: 'Reverse DCF', bank: 'Bank tool', graham: 'Graham', ddm: 'Dividend tool', ev: 'EV/EBITDA', nav: 'NAV tool' };
+  var titles = { pe: 'PE + PEG', dcf: 'DCF', reverse: 'Reverse DCF', bank: 'Bank tool', graham: 'Graham', ddm: 'Dividend tool', ev: 'EV/EBITDA', nav: 'NAV tool', ob: 'Order book' };
   var last = {};
   function run(k){
     var out = $(k + '-out'); if (!out) return;
@@ -1707,7 +1935,7 @@ Range      = discount ±10%</div></section>
   }
   // ---- stock search ----
   var stock = null, LIST = window.SW_STOCKS || [];
-  var typeName = { bank: 'Bank / NBFC / lender', insurer: 'Life insurer', holding: 'Holding company', realestate: 'Real estate', cyclical: 'Cyclical', newage: 'New-age / tech platform', normal: 'Normal business' };
+  var typeName = { bank: 'Bank / NBFC / lender', insurer: 'Life insurer', holding: 'Holding company', realestate: 'Real estate', cyclical: 'Cyclical', newage: 'New-age / tech platform', quality: 'Strong brand / compounder', orderbook: 'Order-book company', normal: 'Normal business' };
   var inp = $('sb-input'), ul = $('sb-list'), chosen = $('sb-chosen'), hits = [], cur = -1;
   function search(q){
     q = q.trim().toLowerCase(); if (!q) return [];
@@ -1765,8 +1993,22 @@ Range      = discount ±10%</div></section>
     });
     if (stock) { note.textContent = 'Aapke stock se bhara: ' + stock[1] + ' is “' + typeName[stock[2]] + '”. Khud jawab dena hai to stock badlo.'; note.hidden = false; }
     else note.hidden = true;
+    applyTypeDefaults();
     runSelector();
     ALL.forEach(run);
+  }
+  var typeSet = null;
+  function applyTypeDefaults(){
+    var key = stock ? stock[0] : null;
+    if (key === typeSet) return;
+    typeSet = key;
+    if (!stock) return;
+    var d = SW.defaults(stock[2], stock[3]);
+    var set = function(id, v){ var el = $(id); if (el && v != null) el.value = v; };
+    ['dcf-r', 'rv-r', 'bk-r', 'dd-r'].forEach(function(id){ set(id, d.ke); });
+    ['pe-mos', 'dcf-mos', 'bk-mos', 'gr-mos', 'dd-mos', 'ev-mos', 'ob-mos'].forEach(function(id){ set(id, d.mos); });
+    set('dcf-years', d.years); set('dcf-ronic', d.ronic);
+    if (stock[4]) set('ob-ob', stock[4]);
   }
   // ---- Screener Excel upload ----
   var loaded = null, loadedSym = null, fileBox = $('sb-file'), dataBox = $('sb-data');
@@ -1786,18 +2028,24 @@ Range      = discount ±10%</div></section>
   function showData(h){ dataBox.innerHTML = h; dataBox.hidden = false; }
   function fmt(v, unit){ if (v == null || !isFinite(v)) return '–'; var x = Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-IN') : (Math.round(v * 10) / 10).toLocaleString('en-IN'); return unit === '₹' ? '₹' + x : x + (unit || ''); }
   function applyData(){
-    var d = loaded.data, type = stock ? stock[2] : 'normal', ins = SWP.toInputs(d, type);
+    var d = loaded.data, type = stock ? stock[2] : 'normal', defs = SW.defaults(type, stock ? stock[3] : '');
+    defs.ob = stock && stock[4] ? stock[4] : num('ob-ob');
+    var ins = SWP.toInputs(d, type, defs);
+    applyTypeDefaults();
     Object.keys(ins).forEach(function(id){ var el = $(id); if (el) el.value = ins[id]; });
     var cyc = type === 'cyclical';
     var rows = [
       ['EPS' + (cyc ? ' (5 saal ka average)' : ' (' + (d.epsBasis || '') + ')'), fmt(cyc ? d.eps5avg : d.eps, '₹')],
-      ['Median PE' + (d.peYears ? ' (' + d.peYears + ' saal)' : ''), fmt(d.medianPE)],
-      ['EPS growth, ~5 saal', fmt(d.growth, '%')],
+      ['Fair PE (5 aur 10 saal ke median mein kam wala)', fmt(d.medianPE)],
+      ['Growth (4 tareekon ka beech wala)', fmt(d.growthMix, '%')],
+      ['Tax ke baad operating profit' + (type === 'orderbook' ? ' (normal margin)' : ''), type === 'bank' ? 'banks ke liye use nahi' : fmt(type === 'orderbook' && d.nopatNorm ? d.nopatNorm : cyc ? d.nopat5 : d.nopat, '₹') + ' cr'],
+      ['ROIC (5 saal ka median)', type === 'bank' ? 'banks ke liye use nahi' : fmt(d.roic, '%')],
       ['Book value per share', fmt(d.bvps, '₹')],
-      ['ROE' + (d.roeYears ? ' (' + d.roeYears + ' saal ka avg)' : ''), fmt(d.roe, '%')],
+      ['ROE (3 saal ka avg)', fmt(d.roe3, '%')],
+      ['Dividend payout', fmt(d.payout, '%')],
       ['EV/EBITDA median', fmt(d.medianEv)],
-      ['Free cash flow (' + (cyc ? '5' : '3') + ' saal ka avg)', fmt(cyc ? d.fcf5 : d.fcf3, '₹') + ' cr'],
-      ['Net debt (debt − cash − investments)', type === 'bank' ? 'banks ke liye use nahi' : fmt(d.netDebt, '₹') + ' cr'],
+      ['Asli free cash flow (' + (cyc ? '5' : '3') + ' saal ka avg)', fmt(cyc ? d.fcf5 : d.fcf3, '₹') + ' cr'],
+      ['Net debt (borrowings − cash)', type === 'bank' ? 'banks ke liye use nahi' : fmt(type === 'orderbook' ? d.borrowings : d.netDebt, '₹') + ' cr'],
       ['Shares', fmt(d.shares) + ' cr'],
       ['File mein price', fmt(d.price, '₹')],
       ['Market cap', fmt(d.mcap, '₹') + ' cr']
@@ -1805,9 +2053,12 @@ Range      = discount ±10%</div></section>
     var h = '<div><b>' + esc(d.name || 'Aapki file') + '</b> <span class="muted">· saare calculators mein numbers bhar diye' + (stock ? ' “' + esc(stock[3]) + '” maan ke' : '') + '</span></div>';
     h += '<div class="kv">' + rows.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div>';
     var notes = loaded.notes.slice();
-    if (d.fcfSwapped && type !== 'bank') notes.push('Is company ka free cash flow bahut ulta-seedha hai (jaise customer advances ki wajah se), isliye DCF aur Reverse DCF mein average net profit liya gaya hai.');
+    if (d.investments > 0 && type !== 'bank' && type !== 'orderbook') notes.push('Company ke paas ' + fmt(d.investments, '₹') + ' cr ke investments bhi hain. Agar yeh liquid funds ya FDs hain, to DCF mein net debt se ghata do. Doosri companies ke stakes mat ghatao.');
+    if (type === 'bank') notes.push('Agar bank ki listed companies hain (insurance, AMC, NBFC), to unki value per share Bank page pe jodo. Brokers ise alag se jodte hain.');
+    if (d.roic != null && d.roic < 10 && type !== 'bank') notes.push('Return on capital kam lag raha hai (' + fmt(d.roic, '%') + '). Agar company ke paas bahut cash hai, to file mein Cash & Bank sahi hai ya nahi check karo, kyunki DCF ispe nirbhar hai.');
+    if (type === 'orderbook') notes.push('Order-book companies ka cash zyadatar customer advances hota hai, isliye use company ka apna cash nahi gina. Order book bhara na ho to Order book page pe daalo.');
     if (!stock) notes.push('Yeh company hamari list mein match nahi hui. Search box mein ise chuno taaki iska type (bank, cyclical waghera) pata chale.');
-    notes.push('Free cash flow mein capex ka andaaza hai (fixed assets ka badlav + depreciation). File ka price purana ho sakta hai, use update kar lo. Discount rate aur terminal growth aapki marzi hain, inhe nahi badla.');
+    notes.push('File ka price purana ho sakta hai, use update kar lo. Discount rate aur margin of safety company type ke hisaab se bhare gaye hain, aap badal sakte ho.');
     h += '<div class="msgs">' + notes.map(function(n){ return '<div class="msg warn">' + esc(n) + '</div>'; }).join('') + '</div>';
     showData(h);
     ALL.forEach(run);
