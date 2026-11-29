@@ -1573,7 +1573,7 @@ Range      = discount ±10%</div></section>
     else if (!loaded) h += '<div class="msg warn">These are example numbers. Upload the Screener Excel for ' + esc(stock[1]) + ' to calculate with its real numbers.</div>';
     var rg = $('range-out'); var sum = rg && rg.querySelector('.rg-sum');
     if (stock && sum) h += '<div class="panel">' + sum.outerHTML + '<p class="muted" style="font-size:.86rem">Combined from the main methods for this type of company. <a href="#range">See all methods on one chart</a>.</p></div>';
-    var cards = { main: [], other: [], off: [] };
+    var cards = { main: [], other: [] }, offNames = [];
     ALL.forEach(function(k){
       var fit = type ? SW.toolFit(type, k) : { status: 'ok', why: '' };
       var isMain = rec ? rec.main.indexOf(k) > -1 : false;
@@ -1601,11 +1601,12 @@ Range      = discount ±10%</div></section>
         if (r.warnings && r.warnings.length) c += '<p class="msg warn">' + esc(r.warnings[0]) + '</p>';
       } else c += '<p class="muted">' + (r && r.errors && r.errors.length ? esc(r.errors[0]) : 'Could not calculate with these numbers.') + '</p>';
       c += '<a class="open" href="#' + k + '">Open full calculator and change inputs →</a></div></div>';
-      (fit.status === 'no' ? cards.off : isMain ? cards.main : cards.other).push(c);
+      if (fit.status === 'no') { offNames.push(titles[k]); return; }
+      (isMain ? cards.main : cards.other).push(c);
     });
     if (cards.main.length) h += '<div class="rp-group"><h2>Main methods for this stock</h2>' + cards.main.join('') + '</div>';
     if (cards.other.length) h += '<div class="rp-group"><h2>' + (type ? 'Cross-checks' : 'All methods') + '</h2>' + cards.other.join('') + '</div>';
-    if (cards.off.length) h += '<details class="rp-off"><summary>Methods that do not fit this stock (' + cards.off.length + ')</summary><div class="rp-group">' + cards.off.join('') + '</div></details>';
+    if (offNames.length) h += '<p class="muted" style="font-size:.86rem">Not shown, because they give wrong answers for this type of company: ' + offNames.join(', ') + '.</p>';
     box.innerHTML = h;
   }
 
