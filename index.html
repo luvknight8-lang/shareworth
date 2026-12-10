@@ -1544,6 +1544,8 @@ Range      = discount ±10%</div></section>
       var fp = d.medianPE;
       // PEG-style ceiling: fair PE should not run far ahead of growth. ceiling = 1.6 x (growth + 10), growth at most 20
       if (g != null) fp = Math.min(fp, 1.6 * (Math.min(Math.max(g, 0), 20) + 10));
+      // Cyclicals: year-end PE is lowest when profit peaks, so use at least a mid-cycle PE of 10
+      if (cyc) fp = Math.max(fp, 10);
       i['pe-fpe'] = r1(fp);
     }
     if (d.growthMix != null) i['pe-g'] = r1(d.growthMix);
