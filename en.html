@@ -239,6 +239,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 36px;font-size:.84rem
 footer .wrap{display:grid;gap:6px}
 @media (prefers-reduced-motion:no-preference){.bar .band,.bar .base,.bar .price{transition:left .25s ease,width .25s ease}}
 </style>
+
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
@@ -247,7 +248,6 @@ img{max-width:100%}
 </style>
 </head>
 <body>
-
 
 <header class="top">
   <div class="wrap">
@@ -265,9 +265,6 @@ img{max-width:100%}
       <a href="#bank">Bank</a>
       <a href="#ob">Order book</a>
       <a href="#graham">Graham</a>
-      <a href="#ddm">Dividend</a>
-      <a href="#ev">EV/EBITDA</a>
-      <a href="#nav">NAV</a>
       <a href="#range">Range</a>
       <a href="#report">Full report</a>
       <a href="#about">About</a>
@@ -323,9 +320,6 @@ img{max-width:100%}
       <a class="tool" href="#bank" data-tool="bank"><span class="pill ready">Ready</span><h3>Bank &amp; NBFC Value</h3><p class="for">Banks, NBFCs, housing finance, general insurers.</p></a>
       <a class="tool" href="#ob" data-tool="ob"><span class="pill ready">Ready</span><h3>Order Book Value</h3><p class="for">Defence and EPC companies: BDL, HAL, BEL, L&amp;T.</p></a>
       <a class="tool" href="#graham" data-tool="graham"><span class="pill ready">Ready</span><h3>Graham Calculator</h3><p class="for">Conservative check for small and value stocks.</p></a>
-      <a class="tool" href="#ddm" data-tool="ddm"><span class="pill ready">Ready</span><h3>Dividend (DDM + Yield)</h3><p class="for">PSUs, utilities, high dividend payers.</p></a>
-      <a class="tool" href="#ev" data-tool="ev"><span class="pill ready">Ready</span><h3>EV/EBITDA Cycle Tool</h3><p class="for">Metals, cement, auto, chemicals.</p></a>
-      <a class="tool" href="#nav" data-tool="nav"><span class="pill ready">Ready</span><h3>NAV / Holding Company</h3><p class="for">Bajaj Holdings type companies and conglomerates.</p></a>
     </div>
   </section>
 
@@ -1538,7 +1532,15 @@ Range      = discount ±10%</div></section>
     var g = d.growthMix != null ? Math.max(0, Math.min(d.growthMix, def.gcap || 15)) : null;
     // PE
     if (eps != null) i['pe-eps'] = r1(eps);
-    if (d.medianPE != null) i['pe-fpe'] = r1(d.medianPE);
+    if (d.medianPE != null) {
+      var fp = d.medianPE;
+      // cap fair PE by what ROE and growth can justify: (1-g/ROE)(1+g)/(Ke-g)
+      if (d.roe > 0 && g != null) {
+        var ke = (def.ke || 12) / 100, rr = d.roe / 100, gg = Math.min(g, 10, (ke - 0.025) * 100) / 100;
+        if (gg > 0 && gg < rr) { var fund = (1 - gg / rr) * (1 + gg) / (ke - gg); if (fund > 5) fp = Math.min(fp, fund * 1.25); }
+      }
+      i['pe-fpe'] = r1(fp);
+    }
     if (d.growthMix != null) i['pe-g'] = r1(d.growthMix);
     // DCF + Reverse DCF on operating profit
     var nopat = cyc ? d.nopat5 : d.nopat;
@@ -1765,6 +1767,7 @@ Range      = discount ±10%</div></section>
   var baseFit = SW.toolFit;
   SW.toolFit = function(type, k){
     var f = baseFit(type, k);
+    if (k === 'ddm' || k === 'ev' || k === 'nav') return { status: 'no', why: 'This tool is paused until it is checked on real company data.' };
     if (k === 'ddm' && f.status !== 'no' && loaded && loaded.data && loaded.data.dps > 0 && loaded.data.price > 0) {
       var y = loaded.data.dps / loaded.data.price * 100;
       if (y < 1.5) return { status: 'no', why: 'Dividend yield is only ' + pct(y) + '. Dividends are a small part of the return here, so the Dividend tool would undervalue this stock.' };
@@ -1777,8 +1780,8 @@ Range      = discount ±10%</div></section>
     return f;
   };
 
-  var ALL = ['pe', 'dcf', 'reverse', 'bank', 'ob', 'graham', 'ddm', 'ev', 'nav'];
-  var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'ob', 'graham', 'ddm', 'ev', 'nav'];
+  var ALL = ['pe', 'dcf', 'reverse', 'bank', 'ob', 'graham'];
+  var RANGE_TOOLS = ['pe', 'dcf', 'bank', 'ob', 'graham'];
   var priceIds = { pe: 'pe-price', dcf: 'dcf-price', bank: 'bk-price', graham: 'gr-price', ddm: 'dd-price', ev: 'ev-price', nav: 'nav-price', ob: 'ob-price' };
   function renderRange(){
     var box = $('range-out'); if (!box) return;
@@ -2102,7 +2105,7 @@ Range      = discount ±10%</div></section>
     if (sd && sd.res && sd.res.ok && (!sd.sym || (stock && stock[0] === sd.sym))) { loaded = sd.res; loadedSym = sd.sym; applyData(); }
   } catch(e){}
 
-  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'ddm', 'ev', 'nav', 'range', 'report', 'about'];
+  var views = ['home', 'choose', 'pe', 'dcf', 'reverse', 'bank', 'graham', 'range', 'report', 'about'];
   function route(){
     var v = (location.hash || '#home').slice(1);
     if (views.indexOf(v) < 0) v = 'home';
