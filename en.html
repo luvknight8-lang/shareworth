@@ -532,10 +532,11 @@ Also shown at discount rate −1% and +1%</div></section>
       <div class="group-title">Bank numbers</div>
       <div class="grid2">
         <div class="field"><label for="bk-bv">Book value per share</label><div class="inrow"><span>₹</span><input id="bk-bv" type="number" step="any" inputmode="decimal" value="100"></div><p class="hint">Screener.in top ratios → “Book Value”.</p></div>
-        <div class="field"><label for="bk-roe">ROE today</label><div class="inrow"><input id="bk-roe" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">3-year average. It slowly falls to cost of equity + 2% by year 10.</p></div>
+        <div class="field"><label for="bk-roe">ROE today</label><div class="inrow"><input id="bk-roe" type="number" step="any" inputmode="decimal" value="15"><span>%</span></div><p class="hint">3-year average. It slowly falls over 15 years, to halfway between today’s ROE and the cost of equity (at least cost of equity + 2%).</p></div>
+        <div class="field"><label for="bk-gb">Book growth in early years</label><div class="inrow"><input id="bk-gb" type="number" step="any" inputmode="decimal" value="0"><span>%</span></div><p class="hint">Lenders can grow faster than ROE × (1 − payout) by using more borrowing. Filled from the 5-year book value growth, but at most 3 points above ROE × (1 − payout). It fades down over 15 years. Enter 0 to use only ROE × (1 − payout).</p></div>
         <div class="field"><label for="bk-pay">Dividend payout</label><div class="inrow"><input id="bk-pay" type="number" step="any" inputmode="decimal" value="25"><span>%</span></div><p class="hint">Share of profit paid as dividend. The rest grows the book.</p></div>
         <div class="field"><label for="bk-r">Cost of equity</label><div class="inrow"><input id="bk-r" type="number" step="any" inputmode="decimal" value="11.5"><span>%</span></div><p class="hint">Large private bank 11.5%, PSU bank or NBFC 12.5%, small finance bank 13%.</p></div>
-        <div class="field"><label for="bk-g">Long-term growth</label><div class="inrow"><input id="bk-g" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Growth forever after year 10. Keep 4–6%.</p></div>
+        <div class="field"><label for="bk-g">Long-term growth</label><div class="inrow"><input id="bk-g" type="number" step="any" inputmode="decimal" value="5"><span>%</span></div><p class="hint">Growth forever after year 15. Keep 4–6%.</p></div>
         <div class="field"><label for="bk-subs">Value of subsidiaries per share</label><div class="inrow"><span>₹</span><input id="bk-subs" type="number" step="any" inputmode="decimal" value="0"></div><p class="hint">Optional. Listed subsidiaries at market value × stake, less 20%, minus their book value, ÷ bank shares.</p></div>
       </div>
       <div class="field"><label for="bk-npa">Gross NPA</label><div class="inrow"><input id="bk-npa" type="number" step="any" inputmode="decimal" value="2"><span>%</span></div><p class="hint">From the bank’s quarterly results presentation. Used only for a warning.</p></div>
@@ -958,11 +959,17 @@ Range      = discount ±10%</div></section>
   // Book grows by ROE x (1 - payout). ROE fades in a straight line to (cost of equity + 2%)
   // by year N (or stays at today's ROE if that is lower). Value = book + PV of excess returns.
   function bankCore(o, ke) {
-    var n = o.years || 10, roe0 = o.roe, roeT = Math.min(o.roe, ke + 2), bv = o.bvps, val = o.bvps;
+    // ROE fades in a straight line to (Ke + half of today's spread, at least +2%) by year N.
+    // Early book growth (gb0) can be above ROE x retention (lenders grow by using more leverage);
+    // it fades down to ROE x retention by year N.
+    var n = o.years || 15, roe0 = o.roe, roeT = Math.min(o.roe, ke + Math.max(2, 0.5 * (o.roe - ke))), bv = o.bvps, val = o.bvps;
+    var gb0 = o.gb0 > 0 ? p(o.gb0) : 0;
     for (var t = 1; t <= n; t++) {
       var roe = roe0 + (roeT - roe0) * t / n;
       val += p(roe - ke) * bv / Math.pow(1 + p(ke), t);
-      bv = bv * (1 + p(roe) * (1 - p(o.payout)));
+      var internal = p(roe) * (1 - p(o.payout));
+      var gb = gb0 > internal ? gb0 + (internal - gb0) * (t - 1) / Math.max(n - 1, 1) : internal;
+      bv = bv * (1 + gb);
     }
     val += p(roeT - ke) * bv / (p(ke) - p(o.g)) / Math.pow(1 + p(ke), n);
     return val + (o.subs || 0);
@@ -1219,12 +1226,12 @@ Range      = discount ±10%</div></section>
     ['TORNTPHARM','Torrent Pharmaceuticals','normal','Pharma'],
     ['ZYDUSLIFE','Zydus Lifesciences','normal','Pharma'],
     ['APOLLOHOSP','Apollo Hospitals','normal','Hospitals'],
-    ['MARUTI','Maruti Suzuki','cyclical','Auto'],
-    ['M&M','Mahindra & Mahindra','cyclical','Auto'],
-    ['BAJAJ-AUTO','Bajaj Auto','cyclical','Auto'],
-    ['EICHERMOT','Eicher Motors','cyclical','Auto'],
-    ['HEROMOTOCO','Hero MotoCorp','cyclical','Auto'],
-    ['TVSMOTOR','TVS Motor','cyclical','Auto'],
+    ['MARUTI','Maruti Suzuki','normal','Auto'],
+    ['M&M','Mahindra & Mahindra','normal','Auto'],
+    ['BAJAJ-AUTO','Bajaj Auto','normal','Auto'],
+    ['EICHERMOT','Eicher Motors','normal','Auto'],
+    ['HEROMOTOCO','Hero MotoCorp','normal','Auto'],
+    ['TVSMOTOR','TVS Motor','normal','Auto'],
     ['TMPV','Tata Motors (Passenger Vehicles)','cyclical','Auto'],
     ['ASHOKLEY','Ashok Leyland','cyclical','Auto'],
     ['BOSCHLTD','Bosch','cyclical','Auto parts'],
@@ -1393,6 +1400,7 @@ Range      = discount ±10%</div></section>
     var eqArr = [];
     if (eqCap && res) for (var i = 0; i < eqCap.length; i++) eqArr.push(isNum(eqCap[i]) && isNum(res[i]) ? eqCap[i] + res[i] : null);
     var eqLast = lastN(eqArr, 1)[0];
+    (function(){ var li2 = lastIdx(eqArr); if (li2 >= 5 && isNum(eqArr[li2]) && isNum(eqArr[li2 - 5]) && eqArr[li2 - 5] > 0 && eqArr[li2] > 0) d.bookCagr5 = (Math.pow(eqArr[li2] / eqArr[li2 - 5], 1 / 5) - 1) * 100; })();
     if (isNum(eqLast)) d.bvps = eqLast / d.shares;
     var roes = [];
     if (np && eqArr.length) {
@@ -1534,11 +1542,8 @@ Range      = discount ±10%</div></section>
     if (eps != null) i['pe-eps'] = r1(eps);
     if (d.medianPE != null) {
       var fp = d.medianPE;
-      // cap fair PE by what ROE and growth can justify: (1-g/ROE)(1+g)/(Ke-g)
-      if (d.roe > 0 && g != null) {
-        var ke = (def.ke || 12) / 100, rr = d.roe / 100, gg = Math.min(g, 10, (ke - 0.025) * 100) / 100;
-        if (gg > 0 && gg < rr) { var fund = (1 - gg / rr) * (1 + gg) / (ke - gg); if (fund > 5) fp = Math.min(fp, fund * 1.25); }
-      }
+      // PEG-style ceiling: fair PE should not run far ahead of growth. ceiling = 1.6 x (growth + 10), growth at most 20
+      if (g != null) fp = Math.min(fp, 1.6 * (Math.min(Math.max(g, 0), 20) + 10));
       i['pe-fpe'] = r1(fp);
     }
     if (d.growthMix != null) i['pe-g'] = r1(d.growthMix);
@@ -1570,6 +1575,7 @@ Range      = discount ±10%</div></section>
     var roe = d.roe3 != null ? d.roe3 : d.roe;
     if (roe != null) i['bk-roe'] = r1(roe);
     if (d.payout != null) i['bk-pay'] = r1(d.payout);
+    if (d.bookCagr5 != null) { var intl = roe != null && d.payout != null ? roe * (1 - d.payout / 100) : 0; i['bk-gb'] = r1(Math.max(0, Math.min(d.bookCagr5, 22, intl + 3))); }
     // Graham
     if (eps != null) i['gr-eps'] = r1(eps);
     if (d.bvps != null) i['gr-bv'] = r1(d.bvps);
@@ -1700,7 +1706,7 @@ Range      = discount ±10%</div></section>
     },
     bank: function(){
       var price = num('bk-price'), mos = num('bk-mos');
-      var r = last.bank = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), payout: num('bk-pay'), r: num('bk-r'), g: num('bk-g'), subs: num('bk-subs'), years: 10, gnpa: num('bk-npa'), price: price });
+      var r = last.bank = SW.bankValue({ bvps: num('bk-bv'), roe: num('bk-roe'), payout: num('bk-pay'), r: num('bk-r'), g: num('bk-g'), subs: num('bk-subs'), gb0: num('bk-gb'), years: 15, gnpa: num('bk-npa'), price: price });
       if (r.errors.length) return msgs(r);
       var buy = SW.buyZone(r.base, mos);
       var h = head('Fair value (excess return)', r.base, r.low, r.high) + rangeBar(r.low, r.base, r.high, price) + position(r.low, r.high, price, buy);
@@ -1767,6 +1773,15 @@ Range      = discount ±10%</div></section>
   var baseFit = SW.toolFit;
   SW.toolFit = function(type, k){
     var f = baseFit(type, k);
+    if (stock) {
+      var sy = stock[0];
+      // Order book: only when we hold a real order book number for this company
+      if (k === 'ob' && type === 'orderbook' && !stock[4]) return { status: 'no', why: 'We do not have a verified order book number for this company, so the Order book tool is not used. (You can still open it and type the order book yourself.)' };
+      // Groups whose consolidated numbers include a large finance arm: DCF on them is distorted
+      if ((sy === 'LT' || sy === 'M&M' || sy === 'TATAMOTORS') && (k === 'dcf' || k === 'reverse')) return { status: 'no', why: 'This group’s consolidated numbers include a large finance company. Its borrowings are the lender’s raw material, not the group’s debt, so a cash-flow DCF would be wrong.' };
+      // New-age company with almost no profit: profit-based tools are meaningless
+      if (type === 'newage' && loaded && loaded.data && loaded.data.mcap > 0 && !(loaded.data.nopat > 0.01 * loaded.data.mcap) && (k === 'dcf' || k === 'reverse' || k === 'pe' || k === 'graham')) return { status: 'no', why: 'Profit is still tiny compared with the company’s value, so profit-based tools give meaningless results. A sales-based method is needed (planned).' };
+    }
     if (k === 'ddm' || k === 'ev' || k === 'nav') return { status: 'no', why: 'This tool is paused until it is checked on real company data.' };
     if (k === 'ddm' && f.status !== 'no' && loaded && loaded.data && loaded.data.dps > 0 && loaded.data.price > 0) {
       var y = loaded.data.dps / loaded.data.price * 100;
