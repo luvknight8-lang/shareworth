@@ -877,6 +877,8 @@ Range      = discount ±10%</div></section>
       if (/small finance/i.test(label)) d.ke = 13;
       else if (/PSU|NBFC|finance|lender|insurer/i.test(label)) d.ke = 12.5;
     }
+    // Defensive staples (FMCG) have a low beta, so a lower cost of equity is fair
+    if (type === 'quality' && label === 'FMCG') d.ke = 10.5;
     return d;
   }
 
